@@ -58,7 +58,7 @@ export function introduce(album, { user, repos, complete }) {
     sentences.push(`Yang diputar ${repos.length} repo terbaru dari ${count(user.repoCount)}.`);
   }
   const reach = [];
-  if (album.stars) reach.push(`mengumpulkan ${count(album.stars)} bintang`);
+  if (album.stars && complete) reach.push(`mengumpulkan ${count(album.stars)} bintang`);
   if (user.followers) reach.push(`diikuti ${count(user.followers)} orang`);
   if (reach.length) {
     const text = reach.join(" dan ");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeAlbum } from "../js/album.js";
-import { SIZES, armAngle, armRadius, layDisc, trackAt } from "../js/disc.js";
+import { SIZES, armAngle, armRadius, grooveAt, layDisc, trackAt } from "../js/disc.js";
 import { NOW, profile, repo } from "./contoh.js";
 
 const discOf = (length) => {
@@ -19,6 +19,17 @@ test("alur tidak pernah bertumpuk atau keluar dari bidangnya", () => {
       assert.ok(from <= edge + 1e-9 && to < from && to >= size.inner - 1e-9);
       edge = to;
     }
+  }
+});
+
+test("mengetuk tengah sebuah alur selalu mengenai alur itu, setipis apa pun", () => {
+  for (const length of [1, 6, 20, 41, 300]) {
+    const { disc } = discOf(length);
+    for (const groove of disc.grooves) {
+      assert.equal(grooveAt(disc, (groove.from + groove.to) / 2), groove);
+    }
+    assert.equal(grooveAt(disc, disc.end - 0.001), undefined);
+    assert.equal(grooveAt(disc, disc.outer + 0.001), undefined);
   }
 });
 

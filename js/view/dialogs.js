@@ -2,7 +2,8 @@
 
 import { $, el } from "../dom.js";
 import { INKS } from "../inks.js";
-import { coverOf, printSleeve } from "../sleeve/index.js";
+import { sideOf } from "../sleeve/imprint.js";
+import { aboutCover, printSleeve } from "../sleeve/index.js";
 
 const LARGE = 1200; // px, sampul yang diunduh
 
@@ -11,19 +12,23 @@ export function createDialogs({ onRepick }) {
   const guide = $("cara");
   let shown = null; // { album, avatar }
 
+  // Menekan bagian gelap di luar jendela juga menutupnya. Klik kedua dari klik ganda diabaikan,
+  // supaya jendela yang dibuka dengan klik ganda tidak langsung menutup.
   for (const dialog of [sleeve, guide]) {
-    // Menekan bagian gelap di luar jendela juga menutupnya.
-    dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
+    dialog.addEventListener("click", ({ target, clientX, clientY, detail }) => {
+      const { left, right, top, bottom } = dialog.getBoundingClientRect();
+      const isInside = clientX > left && clientX < right && clientY > top && clientY < bottom;
+      if (target === dialog && !isInside && detail < 2) dialog.close();
+    });
   }
 
   async function printLarge() {
     const { album, avatar } = shown;
     await printSleeve($("sampul-besar-gambar"), album, avatar, { size: LARGE });
-    $("sampul-besar-arti").textContent = coverOf(album).about;
+    $("sampul-besar-arti").textContent = aboutCover(album);
   }
 
   $("sampul").addEventListener("click", async () => {
-    if (!shown) return;
     await printLarge();
     sleeve.showModal();
   });
@@ -51,7 +56,7 @@ export function createDialogs({ onRepick }) {
 
   /** Alur piringan ini dibentangkan lurus, dari tepi ke tengah. */
   function drawStrip(album) {
-    const { tracks } = album.sides.a.tracks.length ? album.sides.a : album.sides.b;
+    const { tracks } = sideOf(album);
     $("cara-alur").replaceChildren(
       ...tracks.map(({ ink, gatra }) =>
         el("i", { style: `flex:${gatra} 1 0;background:${INKS[ink]}` }),
@@ -64,6 +69,7 @@ export function createDialogs({ onRepick }) {
 
   return {
     use(album, avatar) {
+      sleeve.close();
       shown = { album, avatar };
     },
   };

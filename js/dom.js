@@ -2,6 +2,9 @@
 
 export const $ = (id) => document.getElementById(id);
 
+/** Pengunjung meminta animasi dikurangi lewat pengaturan perangkatnya. */
+export const isCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** el("a", { class: "x", href: "…", text: "…" }, anak1, anak2). Atribut null dilewati. */
 export function el(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);

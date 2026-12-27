@@ -8,6 +8,7 @@
   --engraved-soft: #5a5a5f;
   --key: #f6f6f3;
   --key-side: #bdbdb8;
+  --felt: #d8d2c4;
   --r: min(
     calc((100dvh - 72px - var(--shelf-height) - 32px - 64px) / 2.2),
     calc((100vw - 580px - 4 * var(--gutter)) / 2.58),
@@ -23,6 +24,7 @@
     --engraved-soft: #b4b2b0;
     --key: #46454c;
     --key-side: #232228;
+    --felt: #5d5a55;
     --play: #f3f1ea;
     --play-icon: #17161a;
     --play-side: #a9a7a0;
@@ -63,14 +65,10 @@
   background: repeating-conic-gradient(#f4f4f1 0deg 1.5deg, #8f908d 1.5deg 3deg);
   box-shadow: 0 calc(var(--r) * 0.02) calc(var(--r) * 0.05) rgb(0 0 0 / 0.35);
 }
+/* Alasnya polos tanpa warna tinta, supaya yang berwarna di sini hanya repo. */
 .mat {
   inset: calc(var(--r) * -0.022);
-  --felt: color-mix(in oklab, var(--mat, #2b2a2f) 62%, #1b1a1e);
-  background: repeating-radial-gradient(
-    closest-side,
-    var(--felt) 0 1.7%,
-    color-mix(in srgb, var(--felt), #000 16%) 1.7% 3.4%
-  );
+  background: var(--felt);
 }
 .disc {
   cursor: grab;
@@ -94,6 +92,9 @@
     rgb(255 255 255 / 0.04) 226deg,
     transparent 242deg
   );
+  box-shadow:
+    0 0 calc(var(--r) * 0.03) rgb(0 0 0 / 0.35),
+    0 calc(var(--r) * 0.02) calc(var(--r) * 0.05) rgb(0 0 0 / 0.45);
   pointer-events: none;
 }
 .lit {
@@ -206,7 +207,8 @@
   cursor: grab;
   touch-action: none;
 }
-.is-armed .grip {
+.is-armed .grip,
+.is-held .disc {
   cursor: grabbing;
 }
 
@@ -240,6 +242,12 @@
   box-shadow:
     0 0 0 1px var(--key-side),
     0 1px 0 var(--key-side);
+}
+.key:disabled {
+  cursor: default;
+}
+.key:disabled svg {
+  opacity: 0.4;
 }
 .key svg {
   width: 22px;
@@ -284,6 +292,10 @@
   height: 44px;
   color: var(--engraved-soft);
   cursor: pointer;
+}
+.speed :focus-visible + span {
+  outline: 2px solid;
+  outline-offset: -2px;
 }
 .speed :checked + span {
   color: var(--engraved);
@@ -338,21 +350,7 @@
     margin-left: auto;
   }
 }
-@container (max-width: 335px) {
-  .volume {
-    display: none;
-  }
-}
-@media (max-width: 1099px) {
-  .deck {
-    --r: min(calc((100vw - 320px - 3 * var(--gutter)) / 2.58), 240px);
-  }
-}
-@media (max-width: 759px) {
-  .deck {
-    --r: min(calc((100vw - 16px) / 2.58), 250px);
-    align-self: center;
-  }
+@container (max-width: 400px) {
   .play {
     width: 60px;
   }
@@ -361,5 +359,33 @@
   }
   .speed span {
     width: 40px;
+  }
+}
+@container (max-width: 335px) {
+  .volume {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .deck {
+    --r: min(
+      calc((100vw - 320px - 3 * var(--gutter)) / 2.58),
+      max(120px, calc((100dvh - 96px) / 2.2)),
+      240px
+    );
+  }
+}
+/* Selama daftar panjangnya digulung, piringannya tetap di samping. */
+@media (min-width: 760px) and (max-width: 1099px) and (min-height: 340px) {
+  .deck {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+}
+@media (max-width: 759px) {
+  .deck {
+    --r: min(calc((100vw - 16px) / 2.58), 250px);
+    align-self: center;
   }
 }

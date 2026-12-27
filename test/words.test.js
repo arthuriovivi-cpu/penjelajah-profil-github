@@ -67,4 +67,6 @@ test("perkenalan untuk akun kosong, akun yang hanya punya fork, dan repo tanpa b
 test("perkenalan jujur kalau tidak semua reponya diputar", () => {
   const text = intro([repo(), repo()], { repoCount: 7213 }, { complete: false });
   assert.match(text, /Yang diputar 2 repo terbaru dari 7\.213\./);
+  const starred = intro([repo({ stars: 900 })], { repoCount: 7213 }, { complete: false });
+  assert.doesNotMatch(starred, /bintang/, "bintang repo yang tidak diambil tidak diketahui");
 });

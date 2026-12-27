@@ -49,11 +49,19 @@ test("tiap lagu mulai tepat setelah lagu sebelumnya habis", () => {
   assert.equal(a.beats, three.start + three.beats);
 });
 
-test("fork yang tanggal push-nya lebih tua dianggap dikerjakan nol hari", () => {
+test("fork yang tanggal push-nya lebih tua berarti belum pernah diubah", () => {
+  const fork = { fork: true, created: "2024-01-01T00:00:00Z" };
   const { b } = album([
-    repo({ fork: true, created: "2024-01-01T00:00:00Z", pushed: "2015-01-01T00:00:00Z" }),
+    repo({ ...fork, pushed: "2015-01-01T00:00:00Z" }),
+    repo({ ...fork, pushed: "2024-01-09T00:00:00Z" }),
   ]).sides;
-  assert.equal(b.tracks[0].days, 0);
+  assert.deepEqual(
+    b.tracks.map(({ days, untouched }) => [days, untouched]),
+    [
+      [0, true],
+      [8, false],
+    ],
+  );
 });
 
 test("tahun baru ditandai sekali saja", () => {
@@ -73,11 +81,6 @@ test("jumlah repo menentukan single, EP, atau LP", () => {
   assert.deepEqual([0, 7, 8, 24, 25].map(format), ["single", "single", "ep", "ep", "lp"]);
 });
 
-test("penghargaan mengikuti jumlah bintang", () => {
-  const award = (stars) => album([repo({ stars })]).award;
-  assert.deepEqual([99, 100, 1000, 10_000].map(award), [null, "perak", "emas", "platina"]);
-});
-
 test("sampul selalu mendapat tiga tinta berbeda, yang pertama bahasa utamanya", () => {
   for (const repos of [
     [],
@@ -92,9 +95,10 @@ test("sampul selalu mendapat tiga tinta berbeda, yang pertama bahasa utamanya", 
   assert.deepEqual(album(many(3)).inks, album(many(3)).inks);
 });
 
-test("judul memakai username kalau namanya kosong", () => {
-  assert.equal(album([], { name: null }).title, "SariMelati");
-  assert.equal(album([], { name: "   " }).title, "SariMelati");
+test("judul memakai username kalau namanya kosong atau tidak kelihatan", () => {
+  for (const name of [null, "   ", "\u200b", "\u200e \u00ad"]) {
+    assert.equal(album([], { name }).title, "SariMelati");
+  }
   assert.equal(album([], { name: " Sari " }).title, "Sari");
 });
 

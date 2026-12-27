@@ -9,6 +9,7 @@ export function createSearch({ onOpen, suggest }) {
   const input = $("cari-teks");
   const button = form.querySelector("button");
   const message = $("cari-kabar");
+  const intro = $("perkenalan");
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -27,10 +28,15 @@ export function createSearch({ onOpen, suggest }) {
     onOpen(login);
   });
   input.addEventListener("input", clear);
+  document.addEventListener("keydown", ({ key }) => key === "Escape" && clear());
+  document.addEventListener("pointerdown", ({ target }) => !form.contains(target) && clear());
 
-  function say(text, ...extra) {
-    message.replaceChildren(el("p", { text }), ...extra);
-    message.hidden = false;
+  /** Sebelum ada album, pesannya menggantikan perkenalan situs supaya tidak menutupi apa pun. */
+  function say(text) {
+    const box = $("panggung").hasAttribute("data-empty") ? intro : message;
+    message.hidden = box !== message;
+    box.replaceChildren(el("p", { text }));
+    return box;
   }
 
   function clear() {
@@ -40,7 +46,7 @@ export function createSearch({ onOpen, suggest }) {
 
   function busy(login) {
     form.toggleAttribute("data-busy", Boolean(login));
-    button.textContent = login ? "Mengambil…" : "Putar";
+    button.textContent = login ? "Mengambil…" : "Cari";
     if (login) clear();
   }
 
@@ -53,27 +59,28 @@ export function createSearch({ onOpen, suggest }) {
     } else if (error.kind === "offline") {
       say("GitHub tidak bisa dihubungi. Periksa sambungan internetmu, lalu coba lagi.");
     } else if (error.kind === "not-found") {
-      say(`Tidak ada akun GitHub bernama ${login}.`);
+      const box = say(`Tidak ada akun GitHub bernama ${login}.`);
+      const note = box.firstChild;
       const people = await suggest(login);
-      if (message.hidden || !people.length) return;
-      message.append(
-        el(
-          "p",
-          { class: "maybe" },
-          el("span", { text: "Mungkin maksudmu" }),
-          ...people.map((person) =>
-            el("button", {
-              type: "button",
-              text: person.login,
-              onclick: () => onOpen(person.login),
-            }),
-          ),
-        ),
+      if (box.firstChild !== note || !people.length) return; // pesannya sudah berganti
+      const buttons = people.map((person) =>
+        el("button", { type: "button", text: person.login, onclick: () => onOpen(person.login) }),
       );
+      box.append(el("p", { class: "maybe" }, el("span", { text: "Mungkin maksudmu" }), ...buttons));
     } else {
-      say("GitHub sedang bermasalah. Coba lagi sebentar lagi.");
+      say("GitHub sedang bermasalah. Tunggu sebentar, lalu coba lagi.");
     }
   }
 
-  return { busy, fail, clear, focus: () => input.focus(), set: (login) => (input.value = login) };
+  return {
+    busy,
+    fail,
+    clear,
+    /** Profilnya sudah dapat, jadi kotaknya siap untuk nama berikutnya. */
+    done() {
+      busy(null);
+      input.value = "";
+    },
+    focus: () => input.select(),
+  };
 }

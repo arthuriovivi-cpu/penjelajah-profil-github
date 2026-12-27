@@ -6,7 +6,7 @@ Penjelajah profil GitHub yang diputar seperti piringan hitam. Ketik sebuah usern
 
 ![Memutar profil arthuriovivi-cpu, memindahkan jarum, lalu menarik piringan lain dari rak](docs/alur.gif)
 
-Dibuat dengan HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa dependensi. Sampul, piringan, dan bunyi gamelannya tidak diambil dari berkas gambar atau rekaman, tapi dihitung di browser dari data GitHub.
+Dibuat dengan HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa dependensi. Sampul, piringan, dan bunyi gamelannya tidak disimpan sebagai gambar atau rekaman, tapi dihitung di browser dari data dan foto profil GitHub.
 
 ## Yang bisa dicoba
 
@@ -15,7 +15,7 @@ Dibuat dengan HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa depende
 - **Putar piringannya dengan jari**, maju atau mundur. Nadanya ikut melengkung.
 - **Ganti kecepatan** ke 45, atau hentikan piringnya dan dengarkan suaranya melambat.
 - **Balik ke Sisi B** untuk mendengar repo hasil fork.
-- **Sorot satu bahasa** supaya alur lain meredup, dan urutkan daftarnya menurut bintang, umur, atau nama.
+- **Sorot satu bahasa** supaya alur lain meredup, dan urutkan daftarnya menurut bintang, lama pengerjaan, atau nama.
 - **Tarik piringan dari rak**: profil yang pernah diputar, dan orang yang diikuti pemilik piringan ini.
 - **Klik sampulnya** untuk meminta rancangan lain atau mengunduhnya.
 
@@ -36,7 +36,11 @@ Dibuat dengan HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa depende
 | Repo hasil fork                                    | Sisi B                                            |
 | Umur akun                                          | Sampulnya makin usang                             |
 
-Gambar sampulnya juga bukan hiasan. Misalnya di salah satu rancangannya, tiap irisan lingkaran adalah satu repo: yang dibuat awal tahun bergeser ke kiri, akhir tahun ke kanan. Artinya selalu ditulis di dekat sampulnya.
+Gambar sampulnya juga bukan hiasan. Ada tujuh rancangan, dan semuanya digambar dari data profilnya. Misalnya di sampul Bagas, tiap irisan adalah satu repo: yang dibuat awal tahun bergeser ke kiri, akhir tahun ke kanan. Klik sampulnya di situs untuk membaca artinya.
+
+<img src="docs/sampul.webp" alt="Delapan sampul piringan dari profil yang berbeda-beda" width="812">
+
+Orang-orang di gambar ini rekaan, kecuali arthuriovivi-cpu.
 
 ## Batas API
 
@@ -45,14 +49,14 @@ Situs ini memakai API publik GitHub tanpa login, jadi jatahnya 60 permintaan per
 - Satu profil hanya butuh 2 permintaan, ditambah 1 untuk daftar yang diikuti. Akun dengan lebih dari 100 repo butuh 1 atau 2 lagi.
 - Jawabannya disimpan di `localStorage`. Dalam satu jam, membuka profil yang sama tidak memakai jatah.
 - Kalau jatahnya habis atau internetnya putus, salinan lama tetap diputar dan umurnya disebutkan. Tanpa salinan, halamannya memberi tahu jam berapa bisa mencoba lagi.
-- Akun dengan ribuan repo diputar 300 repo terbarunya saja, dan itu ditulis di bawah namanya.
+- Akun dengan lebih dari 300 repo hanya diputar 300 repo terbarunya, dan itu ditulis di bawah namanya.
 
 ## Tombol keyboard
 
 | Tombol                     | Gunanya                                            |
 | -------------------------- | -------------------------------------------------- |
 | `/`                        | Cari username                                      |
-| `Spasi`                    | Putar atau berhenti                                |
+| `Spasi`                    | Putar atau jeda                                    |
 | `Tab` ke jarum, lalu panah | Repo sebelumnya dan berikutnya                     |
 | `Tab` ke rak, lalu panah   | Pilih piringan, `Enter` untuk menariknya           |
 | `Esc`                      | Menutup jendela atau mengembalikan piringan ke rak |
@@ -88,7 +92,7 @@ npm test
 - **Lengan jarumnya memakai ukuran pemutar sungguhan.** Sudutnya dihitung dengan aturan cosinus dari jarak poros dan panjang lengan, jadi jarum selalu tepat di alur yang sedang berbunyi, juga saat diseret.
 - **Semua nada memakai satu putaran yang sama.** Kecepatan putar tiap sumber suara digerakkan satu `ConstantSourceNode`, jadi waktu piringannya direm atau digosok, seluruh gamelan ikut melengkung.
 - **Gamelannya tidak direkam.** Bilah, pencon, dan gong disusun dari nada atasnya masing-masing dalam laras sléndro, dihitung sekali jadi `AudioBuffer` saat pertama kali diputar.
-- **Kilau piringannya diam, labelnya yang berputar**, seperti di piringan sungguhan. Karena itu hanya label kecil yang digambar ulang tiap bingkai.
+- **Kilau piringannya diam, labelnya yang berputar**, seperti di piringan sungguhan. Karena itu yang bergerak tiap bingkai hanya label kecilnya.
 - **Sampul dicetak pelat demi pelat** dengan tinta yang bertumpuk (`multiply`) dan sedikit meleset, jadi dua tinta bisa menghasilkan warna ketiga.
 - **Teks dari GitHub tidak pernah masuk lewat `innerHTML`**, dan hanya alamat `http` dan `https` yang dijadikan link.
 - **Kalau perangkatnya diatur untuk mengurangi animasi**, piringannya tidak berputar dan semua gerakan ganti piringan dilewati. Fungsinya tetap sama.

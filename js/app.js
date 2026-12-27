@@ -3,7 +3,7 @@
 import { makeAlbum } from "./album.js";
 import { createOrchestra } from "./audio/orchestra.js";
 import { writeScore } from "./audio/score.js";
-import { $ } from "./dom.js";
+import { $, isCalm } from "./dom.js";
 import { createGitHub, cleanLogin } from "./github.js";
 import { INKS, textOn } from "./inks.js";
 import { createPlayer } from "./player.js";
@@ -22,9 +22,6 @@ import { createTurntable } from "./view/turntable.js";
 import { ago } from "./words.js";
 
 const OWNER = "arthuriovivi-cpu"; // profil pertama yang diputar: pembuat situs ini
-
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const isCalm = () => calm.matches;
 
 function safeStorage() {
   try {
@@ -64,13 +61,13 @@ const tracks = createTracks({
     player.seek(track.start);
     player.play();
   },
-  onSide: (name) => change.flip(() => putSide(name)),
+  onSide: (name, play = player.isRunning()) => flip(name, play),
   onLanguage: (name) => turntable.highlight(name),
 });
 const mini = createMini(player);
 const dialogs = createDialogs({ onRepick: repick });
-const person = createPerson({ isCalm });
-const change = createChange({ isCalm });
+const person = createPerson();
+const change = createChange();
 const rack = createRack($("rak"), {
   store,
   github,
@@ -83,10 +80,10 @@ const search = createSearch({
 
 let album = null;
 let avatar = null;
-let request = null;
+let request = null; // { login, play, from, controller }: profil yang sedang diambil atau dipasang
 
 function paintLabel(canvas, shown, side) {
-  printLabel(createPress(canvas, { seed: shown.id }), shown, { side, avatar });
+  printLabel(createPress(canvas, { seed: shown.id }), shown, side);
 }
 
 function putSide(name) {
@@ -96,69 +93,102 @@ function putSide(name) {
   player.load({ side, score: writeScore(side, album.id), disc });
 }
 
+/** Membalik piringan. Yang sedang berbunyi dilanjutkan di sisi sebaliknya. */
+async function flip(name, play) {
+  if (request) return; // piringannya sedang diganti
+  await change.flip(() => putSide(name));
+  if (play && !request) player.play();
+}
+
 /** `from` letak sampul yang ditarik dari rak, supaya sampul barunya berangkat dari sana. */
 async function open(login, { play = false, from = null } = {}) {
-  // iPhone hanya mengizinkan suara yang dinyalakan saat itu juga, bukan setelah GitHub menjawab.
-  if (play) orchestra.resume();
-  if (play) scrollTo({ top: 0, behavior: isCalm() ? "auto" : "smooth" });
-  if (play && album?.login.toLowerCase() === login.toLowerCase()) {
+  const isSame = (other) => other?.toLowerCase() === login.toLowerCase();
+  if (play) {
+    // iPhone hanya mengizinkan suara yang dinyalakan saat itu juga, bukan setelah GitHub menjawab.
+    orchestra.resume();
+    scrollTo({ top: 0, behavior: isCalm() ? "auto" : "smooth" });
+  }
+  if (isSame(request?.login)) {
+    request.play ||= play; // sudah dikerjakan, tinggal menunggu
+    return;
+  }
+  cancel();
+  if (isSame(album?.login)) {
+    if (!play) return;
     search.clear();
     player.seek(0);
     player.play();
     return;
   }
-  request?.abort();
-  const mine = new AbortController();
-  request = mine;
+
+  const mine = { login, play, from, controller: new AbortController() };
   const isCurrent = () => request === mine;
+  request = mine;
   search.busy(login);
   rack.busy(login, true);
   try {
-    const profile = await github.loadProfile(login, { signal: mine.signal });
+    const profile = await github.loadProfile(login, { signal: mine.controller.signal });
     const picture = await loadAvatar(profile.user.avatar);
     await loadFaces();
     if (!isCurrent()) return;
-    search.busy(null);
-    const next = { ...makeAlbum(profile), pick: rack.pickOf(profile.user.login) };
-    await present(next, profile, picture, { play, from, isCurrent });
+    search.done();
+    await present(profile, picture, mine, isCurrent);
   } catch (error) {
-    if (error.name === "AbortError" || !isCurrent()) return;
-    search.busy(null);
+    if (!isCurrent()) return;
+    cancel();
     if (!error.kind) throw error;
+    if (error.kind === "not-found") rack.forget(login);
     search.fail(error, login, store.recent().length > 0);
   } finally {
     rack.busy(login, false);
+    if (isCurrent()) request = null;
   }
 }
 
-async function present(next, profile, picture, { play, from, isCurrent }) {
-  player.eject();
+/** Membatalkan pergantian yang belum selesai. Album yang sedang terbuka ditampilkan utuh lagi. */
+function cancel() {
+  if (!request) return;
+  request.controller.abort();
+  request = null;
+  search.busy(null);
   change.reset();
+  if (album) person.reprint(album, avatar);
+}
+
+async function present(profile, picture, mine, isCurrent) {
+  player.eject();
   if (album) await change.putAway();
   if (!isCurrent()) return;
-  if (location.hash.slice(1).toLowerCase() !== next.login.toLowerCase()) {
-    history[album ? "pushState" : "replaceState"](null, "", `#${next.login}`);
+
+  // Sampai `await` berikutnya seluruh halaman pindah ke album baru sekaligus.
+  const { login } = profile.user;
+  if (location.hash.slice(1).toLowerCase() !== login.toLowerCase()) {
+    history[album ? "pushState" : "replaceState"](null, "", `#${login}`);
   }
-  album = next;
+  album = { ...makeAlbum(profile), pick: rack.pickOf(login) };
   avatar = picture;
   delete $("panggung").dataset.empty;
   document.title = `${album.title} di Alur`;
   paintRoom(album.inks.find((ink) => ink !== "abu"));
   change.hideDisc();
+  putSide(album.sides.a.tracks.length || !album.sides.b.tracks.length ? "a" : "b");
   person.describe(album, profile);
   dialogs.use(album, avatar);
-  rack.put(album, profile.user, request.signal);
+  rack.put(album, profile.user, mine.controller.signal);
+
   await printSleeve($("sampul-gambar"), album, avatar, { plates: 0 });
-  putSide(album.sides.a.tracks.length || !album.sides.b.tracks.length ? "a" : "b");
-  await change.bringSleeve(from);
+  await change.bringSleeve(mine.from);
+  if (!isCurrent()) return;
   await person.print(album, avatar, isCurrent);
   if (!isCurrent()) return;
   await change.putOn();
   if (!isCurrent()) return;
   if (profile.stale) {
-    say(`GitHub sedang tidak bisa dihubungi. Ini salinan dari ${ago(profile.fetchedAt)}.`);
+    say(
+      `Data terbaru belum bisa diambil, jadi yang diputar salinan dari ${ago(profile.fetchedAt)}.`,
+    );
   }
-  if (play) player.play();
+  if (mine.play) player.play();
 }
 
 /** Pemiliknya boleh minta rancangan sampul lain, dan pilihannya diingat. */
@@ -194,13 +224,24 @@ const loginInAddress = () => cleanLogin(location.hash.slice(1)) ?? OWNER;
 
 $("volume").addEventListener("input", (event) => orchestra.setVolume(event.target.value / 100));
 window.addEventListener("popstate", () => open(loginInAddress(), { play: player.isRunning() }));
-document.addEventListener("visibilitychange", () => document.hidden && player.pause());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  player.pause();
+  orchestra.suspend(); // di tab tersembunyi bingkainya berhenti, jadi pemutar tidak sempat melakukannya
+});
+let clicked = null; // tombol yang terakhir ditekan dengan mouse atau jari
+document.addEventListener("click", ({ target, detail }) => {
+  clicked = detail ? target.closest("button") : null;
+});
 document.addEventListener("keydown", (event) => {
-  const typing = event.target.closest("input, select, textarea");
-  if (event.key === "/" && !typing) {
+  const { key, target } = event;
+  if (key === "Tab") clicked = null;
+  if (target.closest("input, select, dialog")) return;
+  if (key === "/") {
     event.preventDefault();
     search.focus();
-  } else if (event.key === " " && event.target === document.body) {
+  } else if (key === " " && (target === document.body || target === clicked)) {
+    // Spasi hanya menekan tombol yang dipilih lewat keyboard, bukan yang masih terpilih bekas klik.
     event.preventDefault();
     player.toggle();
   }

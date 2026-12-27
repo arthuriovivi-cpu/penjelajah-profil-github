@@ -1,6 +1,6 @@
 // Sampul akun lama ikut menua: tinta terkikis di sudut, tepi, lipatan, dan bekas bibir piringan.
 
-import { createRandom } from "./press.js";
+import { createRandom } from "../random.js";
 
 const LARGEST = 512; // piksel; di sampul yang lebih besar, lembar kikisannya diperbesar
 const RIM = 46.8; // jari-jari piringan yang menekan sampul dari dalam

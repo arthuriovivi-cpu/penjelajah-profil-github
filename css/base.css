@@ -68,7 +68,7 @@
   --shelf-height: clamp(128px, 19dvh, 190px);
 }
 
-/* Malam: ruangannya digelapkan, tintanya tetap sama. */
+/* Malam: semua ruangan sama gelapnya, tintanya tetap sama. */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -77,6 +77,11 @@
     --ground-text: var(--paper);
     --sheet: #1f1e23;
     --sheet-text: #eceae3;
+  }
+  @supports (color: oklch(from red l c h)) {
+    :root {
+      --ground: oklch(from var(--room) 0.3 calc(c * 0.45) h);
+    }
   }
 }
 
@@ -198,13 +203,18 @@ a {
   align-items: center;
   gap: 6px 8px;
 }
-.reply .maybe {
+.maybe:not(:first-child) {
   margin-top: 10px;
 }
-.reply .maybe button {
+.maybe button {
   margin: 0;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--sheet-text);
+  color: var(--sheet);
+  font-weight: 700;
 }
 
 /* ---------- Panggung: sampul, pemutar, daftar ---------- */
@@ -251,8 +261,20 @@ h1 {
   margin: 0;
   font: 700 22px/1.2 var(--text);
 }
-.person p {
+.person > * {
   margin: 6px 0 0;
+}
+#perkenalan > p {
+  margin: 0;
+}
+.guide-link {
+  display: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .person .meaning {
   margin-top: 14px;
@@ -266,7 +288,7 @@ h1 {
   background: radial-gradient(closest-side, transparent 34%, var(--paper) 34.5%);
   box-shadow: none;
 }
-[data-empty] .sheet {
+[data-empty] :is(.sheet, .disc) {
   visibility: hidden;
 }
 @keyframes appear {
@@ -348,6 +370,9 @@ h1 {
   .how {
     display: none;
   }
+  .guide-link {
+    display: block;
+  }
   .stage {
     display: flex;
     flex-direction: column;
@@ -380,5 +405,19 @@ h1 {
   }
   h1 {
     font-size: 20px;
+  }
+}
+@media (max-width: 379px) {
+  .top {
+    gap: 10px;
+  }
+  .search input {
+    padding: 0 10px;
+  }
+  .search button {
+    padding: 0 13px;
+  }
+  .sleeve {
+    width: 94px;
   }
 }

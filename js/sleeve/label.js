@@ -42,10 +42,9 @@ function setTitle(ctx, name) {
   });
 }
 
-/** 45 untuk single, 33⅓ untuk lainnya. Pecahannya disusun sendiri karena hurufnya tidak ada. */
-function setSpeed(ctx, single, x, y, height) {
-  fitType(ctx, single ? "45" : "33", { x, y, width: height * 1.5, height })(ctx);
-  if (single) return;
+/** 33⅓. Pecahannya disusun sendiri karena hurufnya tidak ada. */
+function setSpeed(ctx, x, y, height) {
+  fitType(ctx, "33", { x, y, width: height * 1.5, height })(ctx);
   const [left, width] = [x + height * 1.6, height * 0.42];
   const part = height * 0.44;
   fitType(ctx, "1", { x: left + width * 0.2, y, width: width * 0.55, height: part })(ctx);
@@ -54,7 +53,7 @@ function setSpeed(ctx, single, x, y, height) {
 }
 
 /** Mencetak label untuk satu sisi. Sisi B memakai tinta yang sama dengan warna ditukar. */
-export function printLabel(press, album, { side }) {
+export function printLabel(press, album, side) {
   const { ctx } = press;
   const [first, second] = album.inks;
   const [top, bottom] = side === "a" ? [first, second] : [second, first];
@@ -68,7 +67,7 @@ export function printLabel(press, album, { side }) {
   press.plate(bottom, () => {
     ctx.fillRect(-1, SPLIT, 102, 102 - SPLIT);
     ctx.fillStyle = textOn(bottom);
-    setSpeed(ctx, album.format === "single", 7, 45.5, 9);
+    setSpeed(ctx, 7, 45.5, 9);
     const width = Math.min(30, count.length * 4.9);
     fitType(ctx, count, { x: 93 - width, y: 45.5, width, height: 9 }, frameOf(ctx, "H"))(ctx);
     fitType(ctx, `Sisi ${side.toUpperCase()}`, { x: 21, y: 61, width: 58, height: 17 })(ctx);

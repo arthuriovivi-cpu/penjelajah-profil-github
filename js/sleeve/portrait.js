@@ -47,9 +47,12 @@ function drawsPhoto(ink, tone = 0.5) {
   return luminance(INKS[ink]) < 0.15 && tone < 0.9;
 }
 
+/** Bahasa tersering yang tintanya bukan tinta utama, kalau ada. */
+const secondLanguage = ({ languages, inks }) => languages.find(({ ink }) => ink !== inks[0]);
+
 function printCloseUp(press, album, { avatar }) {
   const [main] = album.inks;
-  const second = album.languages.find(({ ink }) => ink !== main);
+  const second = secondLanguage(album);
   const [x, y] = [STRIP + FACE.width / 2, 46];
   const radius = second ? Math.sqrt((second.share * FACE.width * FACE.height) / Math.PI) : 0;
   const photo = developPhoto(avatar) ?? photographRecord(album);
@@ -176,14 +179,16 @@ function printGrooves(press, album, { avatar }) {
 
 export const PHOTO_COVERS = [
   {
-    id: "dekat",
-    about: "Potret dari dekat; bahasa kedua, kalau ada, jadi lingkaran seluas porsi reponya.",
+    about(album) {
+      const second = secondLanguage(album);
+      if (!second) return "Foto profilnya dari dekat.";
+      return `Foto profilnya dari dekat. Lingkarannya seluas porsi repo ${second.name ?? "tanpa bahasa"}.`;
+    },
     print: printCloseUp,
   },
   {
-    id: "alur",
     about:
-      "Warna alur ikut bahasa tiap repo, dari yang pertama di tepi; tebalnya ikut gelap terang foto.",
+      "Foto profilnya digambar dengan alur piringan. Warnanya bahasa tiap repo, dari yang pertama di tepi.",
     print: printGrooves,
   },
 ];

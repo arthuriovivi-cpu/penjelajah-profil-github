@@ -4,6 +4,8 @@
 // repo jatuh tepat saat jarum masuk ke repo berikutnya, bersama kenong, kempul, atau gong. Repo
 // berikutnya berangkat dari nada itu juga, jadi lagunya selalu tersambung.
 
+import { createRandom } from "../random.js";
+
 // Gatra yang lazim di sléndro pathet manyura, ditulis dengan huruf font Kepatihan: y = 6 rendah,
 // ! = 1 tinggi. Di seluruh berkas ini nada dihitung dalam langkah dari nada 1 tengah.
 const GATRA =
@@ -28,17 +30,6 @@ const TURNS = [
 const pick = (list, dice) => list[Math.floor(dice() * list.length)];
 const degreeOf = (step) => DEGREES[(step + 2 * OCTAVE) % OCTAVE];
 
-/** Pengacak kecil (mulberry32). Benih yang sama selalu memberi urutan yang sama. */
-function createDice(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-
 /** Nama jadi angka (FNV-1a). GitHub tidak membedakan huruf besar, jadi di sini juga tidak. */
 const hash = (name) =>
   [...name.toLowerCase()].reduce(
@@ -51,7 +42,7 @@ const hash = (name) =>
  * berbunyi. Nama yang sama selalu memberi melodi yang sama.
  */
 export function balungan(name, gatra) {
-  const dice = createDice(hash(name));
+  const dice = createRandom(hash(name));
   const line = [];
   let last = null;
   for (let i = 0; i < gatra; i++) {
@@ -181,7 +172,7 @@ function punctuate(selehs, years) {
  */
 export function writeScore({ tracks, beats }, seed) {
   if (tracks.length === 0) return { beats: 0, notes: [], gongs: [] };
-  const dice = createDice(seed);
+  const dice = createRandom(seed);
   const notes = [];
   const selehs = [];
   let seleh = pick([-1, 1], dice);

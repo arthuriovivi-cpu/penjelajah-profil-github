@@ -18,7 +18,7 @@ function partner([main, second, third]) {
 
 /**
  * Tinta utama memenuhi sampul kecuali di dalam bentuk `hole`, lalu tinta kedua menumpuk di `over`.
- * Di tinta gelap tulisannya ikut tidak dicetak, di tinta terang tulisannya hitam.
+ * Di tinta gelap tulisannya dibiarkan berupa kertas kosong, di tinta terang tulisannya hitam.
  */
 function printOnGround(press, album, { hole, over, words }) {
   const letters = textOn(album.inks[0]);
@@ -77,20 +77,22 @@ function printSlices(press, album) {
 
 // ---------- Corong ----------
 
-/** Jumlah repo per tahun, atau per bulan kalau baru ada satu atau dua tahun. */
+/** Repo dihitung per tahun, atau per bulan kalau semuanya baru dari satu atau dua tahun. */
+const isYearly = (tracks) => new Set(tracks.map(({ year }) => year)).size > 2;
+
 function harvest(tracks) {
-  const count = (key) => {
-    const counts = new Map();
-    for (const track of tracks) counts.set(key(track), (counts.get(key(track)) ?? 0) + 1);
-    return [...counts.values()];
-  };
-  const years = count((track) => track.year);
-  return years.length > 2 ? years : count((track) => track.created.slice(0, 7));
+  const periodOf = isYearly(tracks) ? ({ year }) => year : ({ created }) => created.slice(0, 7);
+  const counts = new Map();
+  for (const track of tracks) {
+    const period = periodOf(track);
+    counts.set(period, (counts.get(period) ?? 0) + 1);
+  }
+  return [...counts.values()];
 }
 
 function printRings(press, album) {
   const { tracks } = sideOf(album);
-  const hook = { x: 38, y: 23.5 }; // semua cincin menggantung di titik ini
+  const hook = { x: 38, y: 23.5 }; // semua lingkaran menggantung di titik ini
   const widest = 58;
   const words = () => {
     imprint(press, album, 6.6);
@@ -219,19 +221,19 @@ function printGongs(press, album) {
 
 export const SHAPE_COVERS = [
   {
-    id: "irisan",
-    about: "Tiap irisan satu repo: yang dibuat awal tahun bergeser ke kiri, akhir tahun ke kanan.",
+    about:
+      "Tiap irisan satu repo. Yang dibuat awal tahun bergeser ke kiri, yang akhir tahun ke kanan.",
     print: printSlices,
   },
   {
-    id: "corong",
-    about:
-      "Tiap cincin satu tahun (satu bulan di akun muda); makin luas, makin banyak repo dibuat.",
+    about(album) {
+      const period = isYearly(sideOf(album).tracks) ? "tahun" : "bulan";
+      return `Tiap lingkaran satu ${period}. Luasnya jumlah semua repo sampai ${period} itu.`;
+    },
     print: printRings,
   },
   {
-    id: "gong",
-    about: "Tiap gong satu repo: makin lama dikerjakan makin besar, warnanya menurut bahasa.",
+    about: "Tiap gong satu repo. Makin lama dikerjakan, makin besar. Warnanya menurut bahasa.",
     print: printGongs,
   },
 ];

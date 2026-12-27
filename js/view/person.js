@@ -1,13 +1,13 @@
 // Sampul dan keterangan orangnya.
 
-import { $, el, webAddress } from "../dom.js";
-import { coverOf, printSleeve } from "../sleeve/index.js";
+import { $, el, isCalm, webAddress } from "../dom.js";
+import { aboutCover, printSleeve } from "../sleeve/index.js";
 import { introduce } from "../words.js";
 
 const PLATE_TIME = 130; // ms, jeda antarpelat saat sampulnya dicetak
 const MOST_PLATES = 5;
 
-export function createPerson({ isCalm }) {
+export function createPerson() {
   const canvas = $("sampul-gambar");
 
   function describe(album, profile) {
@@ -29,6 +29,12 @@ export function createPerson({ isCalm }) {
             }),
           ]
         : []),
+      el("button", {
+        type: "button",
+        class: "guide-link",
+        "data-guide": true,
+        text: "Cara membaca",
+      }),
     );
     $("sampul").disabled = false;
     $("sampul").setAttribute("aria-label", `Lihat sampul ${album.title} lebih besar`);
@@ -36,7 +42,7 @@ export function createPerson({ isCalm }) {
   }
 
   const explain = (album) => {
-    $("sampul-arti").textContent = coverOf(album).about;
+    $("sampul-arti").textContent = aboutCover(album);
   };
 
   /** Mencetak sampul pelat demi pelat, supaya terlihat tintanya bertumpuk satu per satu. */

@@ -1,6 +1,6 @@
 // Pemutar ringkas di dasar layar HP, muncul saat pemutar besarnya tergulung keluar layar.
 
-import { $ } from "../dom.js";
+import { $, isCalm } from "../dom.js";
 import { INKS } from "../inks.js";
 
 export function createMini(player) {
@@ -22,7 +22,7 @@ export function createMini(player) {
 
   $("ringkas-putar").addEventListener("click", player.toggle);
   $("ringkas-kembali").addEventListener("click", () => {
-    deck.scrollIntoView({ block: "center", behavior: "smooth" });
+    deck.scrollIntoView({ block: "center", behavior: isCalm() ? "auto" : "smooth" });
   });
 
   return {
@@ -36,7 +36,7 @@ export function createMini(player) {
     },
     setPlaying(playing) {
       box.classList.toggle("is-playing", playing);
-      $("ringkas-putar").setAttribute("aria-label", playing ? "Berhenti" : "Putar");
+      $("ringkas-putar").setAttribute("aria-label", playing ? "Jeda" : "Putar");
     },
   };
 }

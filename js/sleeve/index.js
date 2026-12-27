@@ -17,6 +17,7 @@ export function loadAvatar(address) {
     image.crossOrigin = "anonymous";
     image.onload = () => resolve(image);
     image.onerror = () => resolve(null);
+    setTimeout(resolve, 4000, null); // piringannya tidak menunggu foto yang macet
     image.src = url.href;
   });
 }
@@ -25,6 +26,12 @@ export function loadAvatar(address) {
 export function coverOf(album) {
   const fitting = COVERS.filter(({ fits }) => !fits || fits(album));
   return fitting[(album.id + (album.pick ?? 0)) % fitting.length];
+}
+
+/** Satu dua kalimat tentang arti gambarnya untuk album ini. */
+export function aboutCover(album) {
+  const { about } = coverOf(album);
+  return typeof about === "string" ? about : about(album);
 }
 
 /** `plates` membatasi jumlah pelat yang dicetak, untuk memperlihatkan sampul yang belum selesai. */

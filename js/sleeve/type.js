@@ -42,27 +42,22 @@ const SLICE = 0.4;
 const TRAP = 0.15; // dua tinta sedikit bertumpuk supaya kertasnya tidak mengintip di sambungan
 
 /** Membagi umur profil, dari repo pertama sampai terakhir, rata ke semua huruf. */
-function countPerLetter(tracks, letters) {
+function countPerLetter(tracks, letters, main) {
   const counts = Array.from({ length: letters }, () => ({ main: 0, other: 0 }));
-  const start = tracks.length && createdAt(tracks[0]);
-  const span = tracks.length && createdAt(tracks.at(-1)) - start + 1;
-  return (isMain) => {
-    for (const track of tracks) {
-      const letter = Math.floor(((createdAt(track) - start) / span) * letters);
-      counts[letter][isMain(track) ? "main" : "other"] += 1;
-    }
-    return counts;
-  };
+  const start = createdAt(tracks[0]);
+  const span = createdAt(tracks.at(-1)) - start + 1;
+  for (const track of tracks) {
+    const letter = Math.floor(((createdAt(track) - start) / span) * letters);
+    counts[letter][track.ink === main ? "main" : "other"] += 1;
+  }
+  return counts;
 }
 
 /** Baris huruf selebar sampul, tiap huruf membawa jumlah reponya. */
 function legRows(ctx, album) {
   const { tracks } = sideOf(album);
   const rows = breakLines(plainName(album), 16).map(unitsOf);
-  const counts = countPerLetter(
-    tracks,
-    rows.flat().filter(isLetter).length,
-  )((track) => track.ink === album.inks[0]);
+  const counts = countPerLetter(tracks, rows.flat().filter(isLetter).length, album.inks[0]);
   return rows.map((units) => {
     const widths = units.map((unit) => naturalWidth(ctx, unit));
     const scale = 101 / sum(widths);
@@ -222,14 +217,14 @@ function printTurned(press, album) {
 
 export const TYPE_COVERS = [
   {
-    id: "kaki",
     fits: (album) => sideOf(album).tracks.length > 9, // dengan sedikit repo, kakinya terlalu jarang
-    about: "Tiap huruf satu masa: makin banyak repo dibuat saat itu, makin panjang kakinya.",
+    about:
+      "Tiap huruf satu masa, dari repo pertama sampai terbaru. Makin banyak repo dibuat saat itu, makin panjang kakinya.",
     print: printLegs,
   },
   {
-    id: "putar",
-    about: "Tiap cincin satu repo: makin lama jedanya, makin jauh namanya terputar.",
+    about:
+      "Tiap cincin satu repo. Makin jauh waktunya dari repo pertama, makin jauh namanya terputar.",
     print: printTurned,
   },
 ];

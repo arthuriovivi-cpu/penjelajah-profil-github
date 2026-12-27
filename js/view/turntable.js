@@ -1,17 +1,18 @@
 // Pemutar di layar: piringan yang bisa diputar jari, lengan yang bisa dipindah, dan tombolnya.
 
-import { armAngle, armRadius, layDisc } from "../disc.js";
+import { ARM, armAngle, armRadius, grooveAt, layDisc } from "../disc.js";
+import { $ } from "../dom.js";
 import { INKS } from "../inks.js";
 import { paintGrooves } from "./grooves.js";
 
 const TAP = 7; // px, gerakan yang lebih pendek dari ini dianggap ketukan
-const $ = (id) => document.getElementById(id);
 
 export function createTurntable(player, { paintLabel }) {
   const root = $("pemutar");
   const discBox = $("piringan");
   const label = $("label");
   const grip = $("jarum");
+  const keys = [$("sebelumnya"), $("putar"), $("berikutnya")];
   let shown = null; // { album, side, disc }
   let language; // bahasa yang disorot; undefined berarti semua
 
@@ -24,9 +25,9 @@ export function createTurntable(player, { paintLabel }) {
     language = undefined;
     root.style.setProperty("--edge", disc.edge);
     root.style.setProperty("--label", disc.label);
-    root.style.setProperty("--mat", INKS[album.inks[2]]);
     grip.setAttribute("aria-valuemax", String(Math.max(1, side.tracks.length)));
     grip.setAttribute("aria-disabled", String(!side.tracks.length));
+    for (const key of keys) key.disabled = !side.tracks.length;
     paint();
     return disc;
   }
@@ -50,7 +51,7 @@ export function createTurntable(player, { paintLabel }) {
     grip.setAttribute("aria-valuenow", String(track?.n ?? 1));
     grip.setAttribute(
       "aria-valuetext",
-      track ? `${track.name}, repo ${track.n} dari ${shown.side.tracks.length}` : "Belum ada repo",
+      track ? `${track.name}, repo ${track.n} dari ${shown.side.tracks.length}` : "Belum diputar",
     );
     if (!groove) return;
     ring.style.setProperty("--ink", INKS[track.ink]);
@@ -78,14 +79,12 @@ export function createTurntable(player, { paintLabel }) {
     return { x: (event.clientX - box.left) / r - 1, y: (event.clientY - box.top) / r - 1 };
   }
 
-  const pivotAngle = ({ x, y }) => Math.atan2(y - ARM_Y, x - ARM_X);
-  const ARM_X = 1.2;
-  const ARM_Y = -0.766;
+  const pivotAngle = ({ x, y }) => Math.atan2(y - ARM.y, x - ARM.x);
 
   function bindArm() {
     let offset = 0;
     grip.addEventListener("pointerdown", (event) => {
-      if (event.button || !shown?.side.tracks.length) return;
+      if (event.button || !shown?.side.tracks.length || root.classList.contains("is-armed")) return;
       event.preventDefault();
       grip.setPointerCapture(event.pointerId);
       offset = currentAngle() - pivotAngle(locate(event));
@@ -96,8 +95,8 @@ export function createTurntable(player, { paintLabel }) {
       if (!grip.hasPointerCapture(event.pointerId)) return;
       player.arm.move(armRadius(pivotAngle(locate(event)) + offset));
     });
-    const release = () => {
-      if (!root.classList.contains("is-armed")) return;
+    const release = (event) => {
+      if (!grip.hasPointerCapture(event.pointerId)) return;
       root.classList.remove("is-armed");
       player.arm.drop();
     };
@@ -118,22 +117,27 @@ export function createTurntable(player, { paintLabel }) {
   // ---------- Memutar piringan dengan jari ----------
 
   function bindDisc() {
-    let start = null;
+    let start = null; // jari pertama yang menyentuh; jari berikutnya diabaikan
     let previous = 0;
     const turn = ({ x, y }) => (Math.atan2(y, x) * 180) / Math.PI;
 
     discBox.addEventListener("pointerdown", (event) => {
-      if (event.button || !shown) return;
+      if (event.button || !shown || start) return;
       const at = locate(event);
       if (Math.hypot(at.x, at.y) > shown.disc.edge) return;
-      start = { x: event.clientX, y: event.clientY, at, moved: false };
+      start = { id: event.pointerId, x: event.clientX, y: event.clientY, at, moved: false };
       previous = turn(at);
       discBox.setPointerCapture(event.pointerId);
     });
     discBox.addEventListener("pointermove", (event) => {
-      if (!start || !discBox.hasPointerCapture(event.pointerId)) return;
+      if (start?.id !== event.pointerId) return;
       if (!start.moved) {
-        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < TAP) return;
+        const [dx, dy] = [event.clientX - start.x, event.clientY - start.y].map(Math.abs);
+        if (Math.hypot(dx, dy) < TAP) return;
+        if (event.pointerType === "touch" && dy > dx) {
+          start = null; // usapan tegak itu menggulung halaman, bukan memutar piringan
+          return;
+        }
         start.moved = true;
         root.classList.add("is-held");
         player.platter.hold();
@@ -143,7 +147,7 @@ export function createTurntable(player, { paintLabel }) {
       previous = now;
     });
     const release = (event) => {
-      if (!start) return;
+      if (start?.id !== event.pointerId) return;
       const { moved, at } = start;
       start = null;
       root.classList.remove("is-held");
@@ -156,10 +160,9 @@ export function createTurntable(player, { paintLabel }) {
 
   /** Mengetuk alur memindahkan jarum ke repo itu, mengetuk label memutar atau menghentikan. */
   function tap(radius) {
-    const { disc, side } = shown;
+    const { disc } = shown;
     if (radius <= disc.label) return player.toggle();
-    if (!side.tracks.length) return;
-    const groove = disc.grooves.find((item) => radius <= item.from && radius >= item.to - 0.01);
+    const groove = grooveAt(disc, radius);
     if (!groove) return;
     player.seek(groove.track.start);
     player.play();
@@ -169,7 +172,7 @@ export function createTurntable(player, { paintLabel }) {
 
   function setPlaying(playing) {
     root.classList.toggle("is-playing", playing);
-    $("putar").setAttribute("aria-label", playing ? "Berhenti" : "Putar");
+    $("putar").setAttribute("aria-label", playing ? "Jeda" : "Putar");
   }
 
   $("putar").addEventListener("click", player.toggle);
@@ -180,5 +183,5 @@ export function createTurntable(player, { paintLabel }) {
   bindDisc();
   new ResizeObserver(paint).observe(discBox);
 
-  return { show, light, highlight, frame, setPlaying, repaint: paint };
+  return { show, light, highlight, frame, setPlaying };
 }

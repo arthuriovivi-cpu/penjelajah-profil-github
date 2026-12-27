@@ -9,11 +9,6 @@ const FORMATS = [
   { most: 24, name: "ep" },
   { most: Infinity, name: "lp" },
 ];
-const AWARDS = [
-  { stars: 10_000, name: "platina" },
-  { stars: 1_000, name: "emas" },
-  { stars: 100, name: "perak" },
-];
 const SPARE_INKS = ["kunyit", "laut", "cabai", "toska", "jambu", "nila", "daun", "terung", "karat"];
 
 export function makeAlbum({ user, repos }, now = Date.now()) {
@@ -24,19 +19,19 @@ export function makeAlbum({ user, repos }, now = Date.now()) {
   return {
     login: user.login,
     id: user.id,
-    title: user.name?.trim() || user.login,
-    organization: user.organization,
+    title: isBlank(user.name) ? user.login : user.name.trim(),
     avatar: user.avatar,
-    joined: user.joined,
     years: Math.max(0, Math.floor((now - Date.parse(user.joined)) / YEAR)),
     format: FORMATS.find(({ most }) => a.tracks.length <= most).name,
     sides: { a, b },
     languages,
     inks: chooseInks([...languages, ...countLanguages(b.tracks)], user.id),
     stars,
-    award: AWARDS.find((award) => stars >= award.stars)?.name ?? null,
   };
 }
+
+/** Nama yang isinya cuma spasi atau huruf tak terlihat tidak bisa dicetak di sampul. */
+const isBlank = (name) => !/[^\s\p{Cf}]/u.test(name ?? "");
 
 /** Berapa lama repo itu dikerjakan, dalam gatra: birama empat ketuk. */
 const gatraOf = (days) => (days < 7 ? 1 : days < 90 ? 2 : days < 730 ? 3 : 4);
@@ -49,7 +44,8 @@ function makeSide(repos) {
   let lastYear = null;
   const tracks = ordered.map((repo, index) => {
     const created = Date.parse(repo.created);
-    // Fork membawa tanggal push dari repo asalnya, jadi bisa lebih tua daripada fork-nya sendiri.
+    // Fork membawa tanggal push dari repo asalnya. Kalau lebih tua, berarti belum pernah diubah.
+    const untouched = repo.fork && Date.parse(repo.pushed) < created;
     const days = Math.max(0, Math.floor((Date.parse(repo.pushed) - created) / DAY));
     const gatra = gatraOf(days);
     const year = new Date(created).getFullYear();
@@ -58,6 +54,7 @@ function makeSide(repos) {
       ...partOf(repo.language),
       n: index + 1,
       days,
+      untouched,
       year,
       newYear: year !== lastYear,
       gatra,

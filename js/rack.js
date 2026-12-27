@@ -13,7 +13,7 @@ const SUGGESTIONS = [
   { login: "mrdoob", facts: "Pembuat three.js" },
   { login: "yyx990803", facts: "Pembuat Vue dan Vite" },
   { login: "taylorotwell", facts: "Pembuat Laravel" },
-  { login: "godotengine", facts: "Mesin gim Godot", organization: true },
+  { login: "godotengine", facts: "Mesin gim Godot" },
 ];
 
 /** Punggung piringan yang disimpan supaya raknya bisa digambar tanpa membuka tiap profil. */
@@ -21,7 +21,6 @@ export const spineOf = (album) => ({
   login: album.login,
   id: album.id,
   name: album.title,
-  organization: album.organization,
   avatar: album.avatar,
   ink: album.inks[0],
   second: album.inks[1],
@@ -66,10 +65,12 @@ export function createRack(root, { store, github, onPlay }) {
   function render() {
     people.clear();
     const recent = store.recent().map((spine) => ({ ...spine, printed: true }));
+    const isLonely = recent.length === 1 && recent[0].login === playing?.login;
     const known = new Set(recent.map(({ login }) => login.toLowerCase()));
     const fresh = ({ login }) => !known.has(login.toLowerCase());
     const sections = [
-      { id: "baru", title: "Baru diputar", records: recent },
+      // Kalau satu-satunya isinya sedang di pemutar, bagian ini hanya akan tampak kosong.
+      { id: "baru", title: "Baru diputar", records: isLonely ? [] : recent },
       {
         id: "diikuti",
         title: `Diikuti ${playing?.title ?? ""}`,
@@ -84,7 +85,7 @@ export function createRack(root, { store, github, onPlay }) {
           ({ login }) => !following.some((person) => person.login === login),
         ),
       },
-    ].filter(({ records }) => records.length);
+    ];
     for (const { records } of sections) {
       for (const record of records) people.set(record.login, record);
     }
@@ -96,8 +97,13 @@ export function createRack(root, { store, github, onPlay }) {
     show: render,
     pickOf,
     keep: (album) => store.remember(spineOf(album)),
-    close: shelf.close,
     busy: shelf.busy,
+
+    /** Akun yang sudah tidak ada dibuang dari rak. */
+    forget(login) {
+      store.forget(login);
+      render();
+    },
 
     /** Album baru naik ke pemutar: punggungnya masuk rak, lalu orang yang diikutinya dicari. */
     async put(album, user, signal) {

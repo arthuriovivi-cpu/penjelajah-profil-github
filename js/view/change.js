@@ -1,12 +1,12 @@
 // Mengganti piringan: yang lama masuk ke sampulnya dan turun ke rak, yang baru keluar dari sampulnya.
 
-import { $ } from "../dom.js";
+import { $, isCalm } from "../dom.js";
 
 const FLY = { duration: 460, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "both" };
 const SHELVE = { duration: 300, easing: "cubic-bezier(0.5, 0, 0.9, 0.4)", fill: "both" };
 const RISE = { duration: 420, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)", fill: "both" };
 
-export function createChange({ isCalm }) {
+export function createChange() {
   const disc = $("piringan");
   const sleeve = $("sampul");
   let running = [];
@@ -48,7 +48,6 @@ export function createChange({ isCalm }) {
     for (const animation of running) animation.cancel();
     running = [];
     disc.style.visibility = "";
-    sleeve.style.visibility = "";
   }
 
   return {

@@ -6,9 +6,21 @@
     <title>Alur: putar profil GitHub</title>
     <meta
       name="description"
-      content="Ketik username GitHub, lalu dengarkan perjalanan repo-nya seperti piringan hitam, dari yang pertama sampai yang terbaru."
+      content="Ketik username GitHub, lalu dengarkan perjalanan reponya seperti piringan hitam, dari yang pertama sampai yang terbaru."
     />
     <meta name="theme-color" content="#f2b51d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content="Alur: putar profil GitHub" />
+    <meta
+      property="og:description"
+      content="Profil GitHub siapa pun jadi piringan hitam. Satu alur satu repo, dan bunyinya gamelan."
+    />
+    <meta
+      property="og:image"
+      content="https://arthuriovivi-cpu.github.io/penjelajah-profil-github/docs/bagikan.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/base.css" />
@@ -35,7 +47,7 @@
           enterkeyhint="go"
           maxlength="100"
         />
-        <button type="submit">Putar</button>
+        <button type="submit">Cari</button>
         <div class="reply" id="cari-kabar" role="status" hidden></div>
       </form>
       <button class="how" type="button" data-guide>Cara membaca</button>
@@ -48,10 +60,10 @@
         </button>
         <div class="person">
           <h1 id="nama">Putar profil GitHub siapa pun</h1>
-          <p id="perkenalan">
+          <div id="perkenalan" aria-live="polite">
             Ketik username-nya di atas. Tiap repo jadi satu alur di piringan, dari yang pertama
-            sampai yang terbaru.
-          </p>
+            sampai yang terbaru, dan gamelan yang membunyikannya.
+          </div>
           <p class="bio" id="bio" hidden></p>
           <p class="links" id="tautan"></p>
           <p class="meaning" id="sampul-arti"></p>
@@ -60,11 +72,11 @@
 
       <section class="deck" aria-label="Pemutar piringan">
         <div class="plinth" id="pemutar">
-          <div class="platter" id="piring">
+          <div class="platter">
             <div class="strobe"></div>
             <div class="mat"></div>
             <div class="disc" id="piringan">
-              <canvas class="grooves" id="alur"></canvas>
+              <canvas id="alur"></canvas>
               <div class="lit" id="alur-aktif"></div>
               <div class="sheen"></div>
               <canvas class="label" id="label"></canvas>
@@ -108,18 +120,18 @@
             aria-valuemin="1"
           ></div>
           <div class="strip">
-            <button class="key" id="sebelumnya" type="button" aria-label="Repo sebelumnya">
+            <button class="key" id="sebelumnya" type="button" disabled aria-label="Repo sebelumnya">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M7 5v14M19 5.5v13L9.5 12z" />
               </svg>
             </button>
-            <button class="key play" id="putar" type="button" aria-label="Putar">
+            <button class="key play" id="putar" type="button" disabled aria-label="Putar">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path class="is-play" d="M8 5v14l11.5 -7z" />
                 <path class="is-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
               </svg>
             </button>
-            <button class="key" id="berikutnya" type="button" aria-label="Repo berikutnya">
+            <button class="key" id="berikutnya" type="button" disabled aria-label="Repo berikutnya">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M17 5v14M5 5.5v13L14.5 12z" />
               </svg>
@@ -132,7 +144,7 @@
             <p class="legend">Tepi: repo pertama<br />Tengah: repo terbaru</p>
             <label class="volume">
               <span class="sr">Volume</span>
-              <input id="volume" type="range" min="0" max="100" value="70" />
+              <input id="volume" type="range" min="0" max="100" value="85" />
             </label>
           </div>
         </div>
@@ -140,7 +152,7 @@
 
       <section class="tracks" aria-label="Isi piringan">
         <div class="now" id="sekarang"></div>
-        <div class="sheet">
+        <div class="sheet" id="lembar">
           <div class="languages" id="bahasa"></div>
           <div class="list-head" id="kepala-daftar"></div>
           <ol class="list" id="daftar"></ol>
@@ -153,7 +165,7 @@
 
     <div class="mini" id="ringkas" hidden>
       <button class="mini-back" id="ringkas-kembali" type="button">
-        <span class="mini-disc" id="ringkas-piringan"></span>
+        <span class="mini-disc"></span>
         <span class="mini-text">
           <b id="ringkas-judul"></b>
           <span id="ringkas-nama"></span>
@@ -215,7 +227,7 @@
       <h3>Ukurannya</h3>
       <p>
         Sampai 7 repo jadi single, sampai 24 jadi EP, lebih dari itu jadi LP. Repo hasil fork ada di
-        sisi B.
+        Sisi B.
       </p>
       <p class="fine">
         Datanya diambil langsung dari API publik GitHub tanpa login, jadi ada batas 60 permintaan

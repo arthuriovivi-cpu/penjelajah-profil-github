@@ -110,8 +110,8 @@ export function createGitHub({ fetch, store, now = Date.now }) {
     },
 
     /** Akun yang namanya mirip, untuk "mungkin maksudmu". Jatahnya terpisah dari yang 60 itu. */
-    async searchPeople(text, { signal } = {}) {
-      const { items } = await ask(`/search/users?per_page=5&q=${encodeURIComponent(text)}`, signal);
+    async searchPeople(text) {
+      const { items } = await ask(`/search/users?per_page=5&q=${encodeURIComponent(text)}`);
       return items.map(trimPerson);
     },
   };
@@ -121,15 +121,12 @@ const trimPerson = (person) => ({
   login: person.login,
   id: person.id,
   avatar: person.avatar_url,
-  organization: person.type === "Organization",
 });
 
 const trimUser = (user) => ({
   ...trimPerson(user),
   name: user.name,
   bio: user.bio,
-  company: user.company,
-  location: user.location,
   blog: user.blog,
   followers: user.followers,
   following: user.following,

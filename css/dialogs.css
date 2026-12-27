@@ -122,6 +122,33 @@ dialog button {
   min-height: 3em;
   margin: 12px 0;
 }
+/* HP yang direbahkan: sampul di kiri, keterangan dan tombolnya di kanan. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .big-sleeve[open] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 260px);
+    gap: 0 20px;
+    width: fit-content;
+  }
+  .big-sleeve canvas {
+    grid-row: 1 / 3;
+    width: calc(100dvh - 64px);
+  }
+  .big-sleeve p {
+    margin: 0;
+  }
+  .big-sleeve form {
+    flex-direction: column;
+    align-self: end;
+  }
+}
+@media (max-width: 759px) {
+  .big-sleeve button {
+    padding: 0 10px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
 .guide {
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100dvh - 32px);
@@ -149,8 +176,8 @@ dialog button {
   padding: 0 0 0 6px;
   background: #141316;
 }
-.strip-view i {
-  min-width: 1px;
+.strip-view:has(i:nth-child(90)) {
+  gap: 0;
 }
 .strip-ends {
   display: flex;
@@ -191,6 +218,14 @@ dialog button {
 }
 .instruments dd {
   margin: 0;
+}
+/* Tombol tutupnya selalu kelihatan walau isinya lebih panjang daripada layar. */
+.guide form {
+  position: sticky;
+  bottom: -22px;
+  margin-bottom: -22px;
+  padding: 10px 0 22px;
+  background: var(--sheet);
 }
 .guide .fine {
   margin: 20px 0 16px;

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createStore } from "../js/storage.js";
 import { fakeStorage, profile, repo } from "./contoh.js";
 
-const spine = (login) => ({ login, name: login });
+const spine = (login) => ({ login, name: login, ink: "laut" });
 const logins = (store) => store.recent().map(({ login }) => login);
 
 test("profil yang terakhir diputar berdiri paling depan, tanpa ganda", () => {
@@ -30,6 +30,15 @@ test("besar kecil huruf username tidak berpengaruh", () => {
   assert.equal(store.profile("sarimelati").user.login, "SariMelati");
 });
 
+test("akun yang sudah tidak ada bisa dibuang dari rak, apa pun besar kecil hurufnya", () => {
+  const store = createStore(fakeStorage());
+  store.saveProfile(profile([], { login: "SariMelati" }));
+  store.remember(spine("SariMelati"));
+  store.forget("sarimelati");
+  assert.deepEqual(logins(store), []);
+  assert.equal(store.profile("SariMelati"), null);
+});
+
 test("saat penyimpanan penuh, profil terlama mengalah untuk yang baru", () => {
   const store = createStore(fakeStorage({}, { room: 9000 }));
   const heavy = (login) =>
@@ -44,6 +53,19 @@ test("saat penyimpanan penuh, profil terlama mengalah untuk yang baru", () => {
   assert.ok(store.profile("dewi"));
   assert.equal(store.profile("ani"), null);
   assert.ok(!logins(store).includes("ani"));
+});
+
+test("isi yang separuh jadi dianggap tidak ada", () => {
+  const store = createStore(
+    fakeStorage({
+      "alur:rak": JSON.stringify([{ login: "ani" }, null, spine("budi")]),
+      "alur:profil:ani": JSON.stringify({ user: { login: "ani" }, fetchedAt: 1 }),
+      "alur:diikuti:ani": JSON.stringify({ fetchedAt: 1 }),
+    }),
+  );
+  assert.deepEqual(logins(store), ["budi"]);
+  assert.equal(store.profile("ani"), null);
+  assert.equal(store.following("ani"), null);
 });
 
 test("isi yang rusak dianggap tidak ada", () => {

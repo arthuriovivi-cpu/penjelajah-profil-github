@@ -138,10 +138,10 @@ test("pencarian yang dibatalkan tidak dianggap internet putus", async () => {
 });
 
 test("daftar yang diikuti disimpan sehari", async () => {
-  const people = [apiUser({ login: "budi", id: 9, type: "Organization" })];
+  const people = [apiUser({ login: "budi", id: 9 })];
   const { github, fetch, clock } = setup({ "/following?": { body: people } });
   const [person] = await github.loadFollowing("sarimelati");
-  assert.deepEqual([person.login, person.organization], ["budi", true]);
+  assert.deepEqual([person.login, person.id], ["budi", 9]);
   clock.time += 20 * 60 * MINUTE;
   await github.loadFollowing("sarimelati");
   assert.equal(fetch.requests.length, 1);

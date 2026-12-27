@@ -32,16 +32,12 @@ export function layDisc(side, format) {
   return { ...size, grooves, end, radiusAt, beatAt };
 }
 
+/** Alur di jarak ini dari tengah. Celah sesudah sebuah alur ikut alur itu. */
+export const grooveAt = (disc, radius) =>
+  radius < disc.end ? undefined : disc.grooves.findLast(({ from }) => radius <= from);
+
 /** Repo yang sedang dilewati jarum pada ketukan ini. */
-export function trackAt(side, beat) {
-  let [low, high] = [0, side.tracks.length - 1];
-  while (low < high) {
-    const middle = (low + high + 1) >> 1;
-    if (side.tracks[middle].start <= beat) low = middle;
-    else high = middle - 1;
-  }
-  return side.tracks[low] ?? null;
-}
+export const trackAt = (side, beat) => side.tracks.findLast(({ start }) => start <= beat) ?? null;
 
 // ---------- Lengan jarum ----------
 

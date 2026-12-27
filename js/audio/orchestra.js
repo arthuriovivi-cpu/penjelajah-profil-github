@@ -297,11 +297,11 @@ export function createOrchestra({ AudioContext, volume = 0.8 }) {
     },
 
     /** 1 = 33⅓, 1,35 = 45, 0 = berhenti. Boleh dipanggil tiap bingkai: lajunya tetap mulus. */
-    setRate(rate, seconds = 0.03) {
+    setRate(rate) {
       const next = Math.min(4, rate);
       if (next === ramp.to) return;
       const time = context?.currentTime ?? 0;
-      Object.assign(ramp, { from: rateAt(time), to: next, start: time, end: time + seconds });
+      Object.assign(ramp, { from: rateAt(time), to: next, start: time, end: time + 0.03 });
       if (!turntable) return;
       turntable.gain.cancelScheduledValues(time);
       turntable.gain.setValueAtTime(ramp.from, time);
@@ -320,11 +320,6 @@ export function createOrchestra({ AudioContext, volume = 0.8 }) {
     setVolume(value) {
       volume = value;
       master?.gain.setTargetAtTime(loudness(), context.currentTime, 0.02);
-    },
-
-    dispose() {
-      clearTimeout(resting);
-      context?.close();
     },
   };
 }

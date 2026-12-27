@@ -1,22 +1,15 @@
 /* Rak piringan dilihat dari depan. Piringannya mengikuti tinggi rak, berapa pun tinggi yang diberi. */
 
 .shelf {
-  --side: var(--gutter, 24px);
-  --furniture: color-mix(in srgb, var(--ground, var(--room, #1d63b8)) 74%, #000);
+  --side: var(--gutter);
+  --furniture: color-mix(in srgb, var(--ground) 74%, #000);
   position: relative;
-  height: var(--shelf-height, 200px);
+  height: var(--shelf-height);
   border: solid var(--furniture);
   border-width: 6px 0 8px;
-  color: var(--paper, #f3f1ea);
+  color: var(--paper);
   forced-color-adjust: none;
 }
-.shelf-empty {
-  position: absolute;
-  inset: 0 var(--side);
-  height: fit-content;
-  margin: auto 0;
-}
-
 /* Latarnya berlapis: bayangan papan atas di dinding belakang, lantai rak, lalu gelapnya rak.
    Dipasang absolute supaya ukurannya pasti, jadi menarik satu piringan tidak menata ulang semuanya. */
 .shelf-row {
@@ -30,11 +23,11 @@
   background:
     linear-gradient(rgb(0 0 0 / 0.4) 0 0) top / 100% 8px no-repeat,
     linear-gradient(rgb(255 255 255 / 0.09) 0 0) bottom / 100% 5px no-repeat,
-    var(--shelf, #1b1a1e);
+    var(--shelf);
   overscroll-behavior-x: contain;
   scroll-padding-inline: 80px;
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--paper, #f3f1ea) 65%, #000) transparent;
+  scrollbar-color: color-mix(in srgb, var(--paper) 65%, #000) transparent;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -52,7 +45,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
-  background: var(--paper, #f3f1ea);
+  background: var(--paper);
 }
 .divider {
   position: sticky;
@@ -61,9 +54,9 @@
   width: fit-content;
   margin: 0 0 3px -5px;
   padding: 1px 10px 3px;
-  background: var(--paper, #f3f1ea);
+  background: var(--paper);
   color: #000;
-  font: 700 14px/18px var(--text, "Mona Sans", sans-serif);
+  font: 700 14px/18px var(--text);
   white-space: nowrap;
 }
 .records {
@@ -174,7 +167,7 @@
   max-height: var(--long);
   overflow: hidden;
   font: 600 clamp(10.5px, calc(var(--long) / var(--letters) / var(--em)), var(--size)) / 1.15
-    var(--text, "Mona Sans", sans-serif);
+    var(--text);
   text-overflow: ellipsis;
   white-space: nowrap;
   writing-mode: vertical-rl;
@@ -245,18 +238,18 @@
   outline: none;
 }
 .spine:focus-visible > .spine-body {
-  outline: 3px solid var(--paper, #f3f1ea);
+  outline: 3px solid var(--paper);
   outline-offset: 2px;
 }
 .is-away .spine:focus-visible {
-  outline: 3px solid var(--paper, #f3f1ea);
+  outline: 3px solid var(--paper);
   outline-offset: -3px;
 }
 
 /* ---------- Ditarik keluar ---------- */
 
 .pulled {
-  --room-above: calc(100svh - var(--shelf-height, 200px) - 30px);
+  --room-above: calc(100svh - var(--shelf-height) - 30px);
   --cover: clamp(150px, var(--room-above), 232px);
   position: absolute;
   z-index: 5;
@@ -329,11 +322,11 @@
   min-height: calc(var(--cover) - 26px);
   margin-left: -26px;
   padding: 16px 16px 16px 42px;
-  background: var(--sheet, var(--paper, #f3f1ea));
+  background: var(--sheet);
   box-shadow:
     inset 27px 0 0 rgb(0 0 0 / 0.16),
     0 10px 16px -4px rgb(0 0 0 / 0.5);
-  color: var(--sheet-text, var(--black, #17161a));
+  color: var(--sheet-text);
 }
 .note h4,
 .note p {
@@ -345,11 +338,11 @@
   -webkit-line-clamp: 3;
 }
 .note h4 {
-  font: 750 19px/1.2 var(--text, "Mona Sans", sans-serif);
+  font: 750 19px/1.2 var(--text);
 }
 .note p {
   margin: 6px 0 10px;
-  font: 500 15px/1.4 var(--text, "Mona Sans", sans-serif);
+  font: 500 15px/1.4 var(--text);
 }
 .note button {
   min-height: 44px;
@@ -357,9 +350,9 @@
   padding: 0 20px;
   border: 0;
   border-radius: 4px;
-  background: var(--sheet-text, var(--black, #17161a));
-  color: var(--sheet, var(--paper, #f3f1ea));
-  font: 700 16px/1 var(--text, "Mona Sans", sans-serif);
+  background: var(--sheet-text);
+  color: var(--sheet);
+  font: 700 16px/1 var(--text);
 }
 .note button[aria-disabled="true"] {
   cursor: progress;

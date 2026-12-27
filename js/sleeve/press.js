@@ -2,6 +2,7 @@
 // Semua ukuran memakai satuan u: sampul selalu 100 u kali 100 u, berapa pun pikselnya.
 
 import { BLACK, INKS, PAPER } from "../inks.js";
+import { createRandom } from "../random.js";
 
 // Lebar huruf Anybody dalam persen. Tiap lebar punya font sendiri karena Safari belum bisa
 // memilih lebar font variabel di canvas.
@@ -11,23 +12,15 @@ const TEXT = '"Mona Sans", sans-serif';
 
 const face = (width, size) => `900 ${size}px "Anybody ${width}", sans-serif`;
 
-/** Font harus selesai dimuat sebelum mencetak, canvas tidak menunggunya sendiri. */
+/**
+ * Font harus selesai dimuat sebelum mencetak, canvas tidak menunggunya sendiri. Yang gagal dimuat
+ * diganti huruf bawaan perangkat, supaya halamannya tetap jalan.
+ */
 export const loadFaces = () =>
-  Promise.all([
+  Promise.allSettled([
     ...WIDTHS.map((width) => document.fonts.load(face(width, 40))),
     document.fonts.load(`500 40px ${TEXT}`),
   ]);
-
-/** Acak yang selalu sama untuk benih yang sama. */
-export function createRandom(seed) {
-  let state = seed >>> 0 || 1;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /**
  * Kanvas yang dicetak pelat demi pelat. `plates` membatasi jumlah pelat yang dicetak,
@@ -69,7 +62,7 @@ export function createPress(canvas, { seed = 1, plates = Infinity } = {}) {
 
   /**
    * Satu baris besar yang mengisi kotak: teks pendek memakai huruf lebar, teks panjang huruf rapat.
-   * `y` garis bawah huruf, `height` tinggi kapitalnya. Mengembalikan tinggi kapital yang terpakai.
+   * `y` garis bawah huruf, `height` tinggi kapitalnya.
    */
   function line(text, { x, y, width, height, align = "left" }) {
     const size = height / CAP;
@@ -85,19 +78,16 @@ export function createPress(canvas, { seed = 1, plates = Infinity } = {}) {
     ctx.textBaseline = "alphabetic";
     ctx.fillText(text, 0, 0);
     ctx.restore();
-    return height * fit;
   }
 
-  /** Keterangan kecil dengan huruf teks biasa. Mengembalikan lebarnya. */
-  function small(text, { x, y, size = 2.6, weight = 600, align = "left" }) {
+  /** Keterangan kecil dengan huruf teks biasa. */
+  function small(text, { x, y, size = 2.6, align = "left" }) {
     ctx.save();
-    ctx.font = `${weight} ${size}px ${TEXT}`;
+    ctx.font = `600 ${size}px ${TEXT}`;
     ctx.textAlign = align;
     ctx.textBaseline = "alphabetic";
     ctx.fillText(text, x, y);
-    const { width } = ctx.measureText(text);
     ctx.restore();
-    return width;
   }
 
   return { ctx, color, paper, plate, line, small, black: BLACK, white: PAPER };

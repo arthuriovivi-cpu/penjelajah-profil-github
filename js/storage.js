@@ -48,7 +48,7 @@ export function createStore(storage) {
 
   const recent = () => {
     const spines = read(SHELF);
-    return Array.isArray(spines) ? spines.filter((spine) => typeof spine?.login === "string") : [];
+    return Array.isArray(spines) ? spines.filter((spine) => spine?.login && spine.ink) : [];
   };
 
   /** Kalau tempatnya penuh, profil yang paling lama tidak diputar dibuang satu per satu. */
@@ -66,17 +66,23 @@ export function createStore(storage) {
     drop(login);
     put(
       SHELF,
-      recent().filter((spine) => spine.login !== login),
+      recent().filter((spine) => spine.login.toLowerCase() !== login.toLowerCase()),
     );
   }
 
   return {
     recent,
     forget,
-    profile: (login) => read(profileKey(login)),
+    profile(login) {
+      const saved = read(profileKey(login));
+      return saved?.user?.login && Array.isArray(saved.repos) ? saved : null;
+    },
     saveProfile: (profile) => save(profileKey(profile.user.login), profile),
-    following: (login) => read(followingKey(login)),
-    saveFollowing: (login, people) => save(followingKey(login), people),
+    following(login) {
+      const saved = read(followingKey(login));
+      return Array.isArray(saved?.people) ? saved : null;
+    },
+    saveFollowing: (login, list) => save(followingKey(login), list),
 
     /** Menaruh punggung piringan ini paling depan di rak. */
     remember(spine) {

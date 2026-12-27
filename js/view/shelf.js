@@ -1,8 +1,8 @@
 // Rak dilihat dari depan: punggung sampul berjajar, satu bisa ditarik keluar lalu diputar.
 
-import { el } from "../dom.js";
+import { el, isCalm } from "../dom.js";
 import { BLACK, INKS, PAPER, textOn } from "../inks.js";
-import { createRandom } from "../sleeve/press.js";
+import { createRandom } from "../random.js";
 
 // Tinggi dibanding LP. Ukuran profil yang belum pernah dibuka belum diketahui, jadi disamakan.
 const TALL = { single: 0.7, ep: 0.85, lp: 1 };
@@ -15,8 +15,6 @@ const SHORT = 11; // huruf, username yang lebih panjang memakai huruf rapat
 
 const PULL = 560; // ms dari celahnya sampai sampulnya menghadap ke depan
 const HURRY = 1.35; // pulangnya lebih cepat daripada keluarnya
-
-const calm = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
 
 // ---------- Cara berdiri ----------
 
@@ -64,12 +62,7 @@ export function stand(records) {
 export function createShelf(root, { onPlay, cover, facts }) {
   // Tanpa tabindex -1, Firefox menjadikan barisnya sendiri perhentian Tab.
   const row = el("div", { class: "shelf-row", tabindex: -1 });
-  const empty = el("p", {
-    class: "shelf-empty",
-    text: "Rak ini masih kosong. Profil yang kamu putar nanti berdiri di sini.",
-  });
-  root.classList.add("shelf");
-  root.append(row, empty);
+  root.append(row);
 
   const bays = new Map();
   const spines = new Map(); // "bagian/username" → punggung
@@ -95,7 +88,6 @@ export function createShelf(root, { onPlay, cover, facts }) {
     arrange(row, filled.map(fillBay));
 
     order = [...row.querySelectorAll(".spine")].map(spineOf);
-    empty.hidden = order.length > 0;
     if (!order.includes(current)) setCurrent(order[0] ?? null);
     if (focused) current?.button.focus({ preventScroll: true });
     if (anchor) row.scrollLeft += anchor.spine.node.getBoundingClientRect().left - anchor.left;
@@ -219,7 +211,7 @@ export function createShelf(root, { onPlay, cover, facts }) {
   });
   addEventListener("resize", () => pulled?.place());
 
-  return { show, play, busy, close, focus: () => current && moveTo(current) };
+  return { show, play, busy };
 }
 
 // ---------- Bagian dan punggung ----------
@@ -364,7 +356,7 @@ function createPulled({ root, spine, cover, facts, onPlay }) {
     root.append(node);
     update();
     place();
-    if (!calm.matches) {
+    if (!isCalm()) {
       parts = path().map(([target, frames, start, length, easing]) =>
         target.animate(frames, {
           delay: start * PULL,
@@ -378,7 +370,7 @@ function createPulled({ root, spine, cover, facts, onPlay }) {
     spine.out = node;
     spine.node.classList.add("is-out");
     button.focus({ preventScroll: true });
-    node.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+    node.scrollIntoView({ block: "nearest", behavior: isCalm() ? "auto" : "smooth" });
   }
 
   /** Jalan yang sama dibalik, ke celahnya di mana pun rak sekarang tergulung. */
@@ -398,7 +390,7 @@ function createPulled({ root, spine, cover, facts, onPlay }) {
   /** Dibawa ke pemutar. Dari sini halaman yang meneruskan. */
   async function leave() {
     retire();
-    if (!calm.matches) await node.animate({ opacity: 0 }, 180).finished.catch(() => {});
+    if (!isCalm()) await node.animate({ opacity: 0 }, 180).finished.catch(() => {});
     remove();
   }
 

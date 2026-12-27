@@ -1,20 +1,13 @@
 // Repo yang sedang diputar, grafik bahasa, dan daftar semua repo di sisi ini.
 
 import { countLanguages } from "../album.js";
-import { $, el, webAddress } from "../dom.js";
+import { $, el, isCalm, webAddress } from "../dom.js";
 import { INKS } from "../inks.js";
 import { ago, count, duration } from "../words.js";
 import { fitTitle } from "./type.js";
 
 const LANGUAGES_SHOWN = 5;
 const SHORT_LIST = 8; // baris yang tampil di HP sebelum daftarnya dibuka, sama dengan di tracks.css
-const PLAYED_BY = {
-  saron: "saron",
-  gender: "gendèr",
-  bonang: "bonang",
-  slenthem: "slenthem",
-  kemanak: "kemanak",
-};
 const SORTS = {
   urutan: { name: "Urutan piringan", compare: (a, b) => a.n - b.n },
   bintang: { name: "Bintang terbanyak", compare: (a, b) => b.stars - a.stars || a.n - b.n },
@@ -32,14 +25,19 @@ export function createTracks({ onPick, onSide, onLanguage }) {
   const rows = new Map();
 
   function show(nextAlbum, name) {
+    const focused = document.activeElement;
+    const hadFocus = $("kepala-daftar").contains(focused) || $("sekarang").contains(focused);
     album = nextAlbum;
     sideName = name;
     language = undefined;
     current = null;
+    $("lembar").hidden = !album.sides.a.tracks.length && !album.sides.b.tracks.length;
     $("daftar").classList.add("is-short");
     renderLanguages();
     renderHead();
     renderList();
+    $("daftar").scrollTop = 0;
+    if (hadFocus) $("kepala-daftar").querySelector("[aria-pressed=true]").focus();
   }
 
   // ---------- Repo yang sedang diputar ----------
@@ -57,8 +55,7 @@ export function createTracks({ onPick, onSide, onLanguage }) {
     const box = $("sekarang");
     if (!track) {
       box.replaceChildren(...waiting());
-      const title = box.querySelector("h2");
-      if (title) fitTitle(title);
+      refit();
       return;
     }
     const title = el("h2", { text: track.name });
@@ -184,14 +181,18 @@ export function createTracks({ onPick, onSide, onLanguage }) {
           el("i", { style: `background:${INKS[track.ink]}` }),
           el("span", { class: "name", text: track.name }),
           track.stars > 0 && el("span", { class: "stars", text: `${count(track.stars)} ★` }),
-          el("span", { class: "life", text: duration(track.days) }),
+          el("span", {
+            class: "life",
+            text: track.untouched ? "belum diubah" : duration(track.days),
+          }),
         );
         rows.set(track, button);
         return el("li", {}, button);
       }),
     );
     rows.get(current)?.setAttribute("aria-current", "true");
-    $("semua").hidden = tracks.length <= SHORT_LIST;
+    const isShort = $("daftar").classList.contains("is-short");
+    $("semua").hidden = !isShort || tracks.length <= SHORT_LIST;
     $("semua").textContent = `Tampilkan semua ${tracks.length} repo`;
   }
 
@@ -201,13 +202,14 @@ export function createTracks({ onPick, onSide, onLanguage }) {
     $("daftar").children[SHORT_LIST].firstElementChild.focus({ preventScroll: true });
   });
 
-  /** Daftar bergulir sendiri mengikuti jarum, tanpa menggeser halamannya. */
+  /** Daftar bergulir sendiri mengikuti jarum, kecuali sedang ditunjuk atau dijelajahi keyboard. */
   function keepInView(row) {
     const list = $("daftar");
     if (!row || list.scrollHeight <= list.clientHeight + 1) return;
+    if (list.matches(":hover, :has(:focus-visible)")) return;
     const top = row.parentElement.offsetTop - list.offsetTop;
     if (top < list.scrollTop + 40 || top > list.scrollTop + list.clientHeight - 90) {
-      list.scrollTo({ top: top - list.clientHeight / 3, behavior: "smooth" });
+      list.scrollTo({ top: top - list.clientHeight / 3, behavior: isCalm() ? "auto" : "smooth" });
     }
   }
 
@@ -227,13 +229,7 @@ export function createTracks({ onPick, onSide, onLanguage }) {
       el("h2", { text: "Siap diputar" }),
       el("p", {
         class: "about",
-        text: "Tekan tombol putar, seret jarumnya, atau ketuk alur mana pun di piringan. Tiap alur adalah satu repo.",
-      }),
-      el("button", {
-        type: "button",
-        class: "guide-link",
-        "data-guide": true,
-        text: "Cara membaca",
+        text: `Ini profil GitHub ${album.title} dalam bentuk piringan hitam. Tiap alur satu repo, dan bunyinya gamelan. Tekan tombol putar di bawah piringannya, atau ketuk alur mana pun.`,
       }),
     ];
   }
@@ -247,7 +243,7 @@ export function createTracks({ onPick, onSide, onLanguage }) {
     const flip = el("button", {
       type: "button",
       text: `Balik ke Sisi ${other.toUpperCase()}`,
-      onclick: () => onSide(other),
+      onclick: () => onSide(other, true),
     });
     const kind = sideName === "a" ? "repo" : "fork";
     $("sekarang").replaceChildren(
@@ -261,6 +257,13 @@ export function createTracks({ onPick, onSide, onLanguage }) {
     fitTitle(title);
   }
 
+  /** Ukuran judulnya dihitung lagi, misalnya sesudah layarnya diputar. */
+  function refit() {
+    const title = $("sekarang").querySelector("h2");
+    if (title) fitTitle(title);
+  }
+  addEventListener("resize", refit);
+
   return {
     show,
     now,
@@ -268,18 +271,21 @@ export function createTracks({ onPick, onSide, onLanguage }) {
     progress(value) {
       rows.get(current)?.style.setProperty("--played", value.toFixed(3));
     },
-    refit: () => {
-      const title = $("sekarang").querySelector("h2");
-      if (title) fitTitle(title);
-    },
   };
 }
 
 function factsOf(track) {
   const parts = [];
-  if (track.language) parts.push(`${track.language}, dimainkan ${PLAYED_BY[track.instrument]}.`);
+  if (track.language) {
+    const instrument = track.instrument === "gender" ? "gendèr" : track.instrument;
+    parts.push(`Ditulis dengan ${track.language}, jadi bunyinya ${instrument}.`);
+  }
   const life = track.days < 2 ? "sehari saja" : duration(track.days);
-  parts.push(`Dikerjakan ${life}, terakhir diubah ${ago(track.pushed)}.`);
+  parts.push(
+    track.untouched
+      ? `Di-fork ${ago(track.created)} dan belum diubah.`
+      : `Dikerjakan ${life}, terakhir diubah ${ago(track.pushed)}.`,
+  );
   const counts = [];
   if (track.stars) counts.push(`${count(track.stars)} bintang`);
   if (track.forks) counts.push(`${count(track.forks)} fork`);
