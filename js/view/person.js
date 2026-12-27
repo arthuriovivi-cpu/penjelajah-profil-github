@@ -14,8 +14,9 @@ export function createPerson() {
     const { user } = profile;
     $("nama").textContent = album.title;
     $("perkenalan").textContent = introduce(album, profile);
-    $("bio").textContent = user.bio ?? "";
-    $("bio").hidden = !user.bio;
+    const bio = user.bio?.trim().replace(/\s*\n\s*/g, "\n");
+    $("bio").textContent = bio ?? "";
+    $("bio").hidden = !bio;
     const blog = webAddress(user.blog);
     $("tautan").replaceChildren(
       el("a", { href: user.url, target: "_blank", rel: "noopener", text: "Profil GitHub" }),

@@ -276,6 +276,14 @@ h1 {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.person .bio {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
 .person .meaning {
   margin-top: 14px;
   font-size: 14px;
@@ -323,15 +331,17 @@ h1 {
 
 /* ---------- Laptop berlayar pendek ---------- */
 
+@media (min-width: 1100px) and (max-height: 900px) {
+  .person .meaning {
+    display: none;
+  }
+}
 @media (min-width: 1100px) and (max-height: 830px) {
   .sleeve {
     width: min(100%, 31dvh);
   }
   .person {
     font-size: 15px;
-  }
-  .person .meaning {
-    display: none;
   }
 }
 
@@ -398,9 +408,6 @@ h1 {
     display: none;
   }
   .person .bio {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
   h1 {
