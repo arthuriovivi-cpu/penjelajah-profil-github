@@ -1,0 +1,273 @@
+/* Repo yang sedang diputar, bahasa, dan daftar repo di selembar kertas seperti sisipan album. */
+
+.tracks {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.now {
+  min-height: 176px;
+}
+.now h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.now p {
+  margin: 10px 0 0;
+}
+.now .about {
+  font-size: 17px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.now .facts {
+  font-size: 15px;
+}
+.now button {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--ground-text);
+  color: var(--ground);
+  font-weight: 700;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-weight: 600;
+}
+
+.now .guide-link {
+  display: none;
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Lembar daftar ---------- */
+
+.sheet {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 3px;
+  background: var(--sheet);
+  color: var(--sheet-text);
+  box-shadow: 0 10px 18px -10px rgb(0 0 0 / 0.45);
+}
+.languages {
+  padding: 14px 14px 8px;
+}
+.bar {
+  display: flex;
+  height: 14px;
+  gap: 2px;
+}
+.bar i {
+  min-width: 3px;
+}
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin: 6px -6px 0;
+  font-size: 14px;
+}
+.names button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+}
+.names i,
+.list i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+@media (prefers-color-scheme: dark) {
+  .names i,
+  .list i {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28);
+  }
+}
+.names b {
+  font-weight: 500;
+  opacity: 0.7;
+}
+.names [aria-pressed="true"] {
+  background: var(--sheet-text);
+  color: var(--sheet);
+}
+
+.list-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px;
+  border-bottom: 2px solid currentColor;
+}
+.sides {
+  display: flex;
+  gap: 16px;
+}
+.sides button {
+  padding: 6px 0 7px;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  text-align: left;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.sides b {
+  display: block;
+  font:
+    900 15px/1.2 "Anybody 100",
+    sans-serif;
+}
+.sides span {
+  font-size: 13px;
+}
+.sides [aria-pressed="true"] {
+  border-color: currentColor;
+}
+.sides button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sort {
+  min-width: 0;
+}
+.sort select {
+  width: 100%;
+  max-width: 168px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 14px/1 var(--text);
+  text-align: right;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.list {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+.list button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 15px;
+}
+.list .n {
+  flex: none;
+  min-width: 20px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+.list .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.list .stars,
+.list .life {
+  flex: none;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.list .life {
+  opacity: 0.75;
+}
+.list [aria-current] {
+  background: var(--sheet-text);
+  color: var(--sheet);
+}
+.list [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #e74c30;
+  transform: scaleX(var(--played, 0));
+  transform-origin: 0 50%;
+}
+@media (hover: hover) {
+  .list button:not([aria-current]):hover,
+  .names button:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+}
+
+.more {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .list {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+  .list.is-short li:nth-child(n + 9) {
+    display: none;
+  }
+  .more {
+    display: block;
+    min-height: 52px;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    background: none;
+    font-weight: 700;
+  }
+  .list button {
+    min-height: 46px;
+  }
+}
+@media (max-width: 759px) {
+  .now {
+    min-height: 0;
+  }
+  .now .guide-link {
+    display: block;
+  }
+  .sheet {
+    margin: 0 calc(var(--gutter) * -1 + 8px);
+  }
+}

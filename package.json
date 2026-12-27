@@ -1,0 +1,11 @@
+{
+  "name": "penjelajah-profil-github",
+  "version": "1.0.0",
+  "description": "Alur: putar profil GitHub siapa pun seperti piringan hitam. Tiap repo jadi satu lagu.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test \"test/*.test.js\""
+  }
+}

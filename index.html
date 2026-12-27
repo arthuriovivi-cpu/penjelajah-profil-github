@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alur: putar profil GitHub</title>
+    <meta
+      name="description"
+      content="Ketik username GitHub, lalu dengarkan perjalanan repo-nya seperti piringan hitam, dari yang pertama sampai yang terbaru."
+    />
+    <meta name="theme-color" content="#f2b51d" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/turntable.css" />
+    <link rel="stylesheet" href="css/tracks.css" />
+    <link rel="stylesheet" href="css/shelf.css" />
+    <link rel="stylesheet" href="css/dialogs.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./">Alur</a>
+      <form class="search" id="cari" role="search">
+        <label class="sr" for="cari-teks">Username GitHub</label>
+        <input
+          id="cari-teks"
+          name="username"
+          type="text"
+          placeholder="Username GitHub"
+          autocomplete="off"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          maxlength="100"
+        />
+        <button type="submit">Putar</button>
+        <div class="reply" id="cari-kabar" role="status" hidden></div>
+      </form>
+      <button class="how" type="button" data-guide>Cara membaca</button>
+    </header>
+
+    <main class="stage" id="panggung" data-empty>
+      <section class="who" aria-labelledby="nama">
+        <button class="sleeve" id="sampul" type="button" disabled>
+          <canvas id="sampul-gambar"></canvas>
+        </button>
+        <div class="person">
+          <h1 id="nama">Putar profil GitHub siapa pun</h1>
+          <p id="perkenalan">
+            Ketik username-nya di atas. Tiap repo jadi satu alur di piringan, dari yang pertama
+            sampai yang terbaru.
+          </p>
+          <p class="bio" id="bio" hidden></p>
+          <p class="links" id="tautan"></p>
+          <p class="meaning" id="sampul-arti"></p>
+        </div>
+      </section>
+
+      <section class="deck" aria-label="Pemutar piringan">
+        <div class="plinth" id="pemutar">
+          <div class="platter" id="piring">
+            <div class="strobe"></div>
+            <div class="mat"></div>
+            <div class="disc" id="piringan">
+              <canvas class="grooves" id="alur"></canvas>
+              <div class="lit" id="alur-aktif"></div>
+              <div class="sheen"></div>
+              <canvas class="label" id="label"></canvas>
+            </div>
+            <div class="spindle"></div>
+          </div>
+          <div class="pivot"></div>
+          <svg class="arm arm-shadow" viewBox="-40 -20 210 40" aria-hidden="true">
+            <use href="#lengan-siluet" />
+          </svg>
+          <svg class="arm" id="lengan" viewBox="-40 -20 210 40" aria-hidden="true">
+            <defs>
+              <g id="lengan-siluet">
+                <path d="M-30 -8.5h20v17h-20z" />
+                <path d="M-14 -2.2 124 -14.2v4.4L-14 2.2z" />
+                <path d="m121 -17.5 7.5 -.7 30.5 12.4 -5.2 12.6 -31.6 -13.6z" />
+              </g>
+            </defs>
+            <g class="weight">
+              <rect x="-30" y="-8.5" width="12" height="17" rx="1.6" />
+              <rect class="ridge" x="-17.5" y="-7" width="4.5" height="14" rx="1.2" />
+            </g>
+            <path class="tube" d="M-16 -2.1 124 -14.1v4.2L-16 2.1z" />
+            <path class="shine" d="M-16 -1.2 124 -13.2v.9L-16 -.3z" />
+            <path class="collar" d="m117 -15.6 6.6 -.6.6 7.6 -6.6.6z" />
+            <g transform="translate(152.3 0) rotate(24)">
+              <path class="lift" d="M-13 -6.5c1 -5 4 -7 9 -7.6" />
+              <path class="shell" d="M-31 -4.4 -12 -6.6H5.2L6.6 -4.6V4.6L5.2 6.6H-12L-31 4.4z" />
+              <rect class="cartridge" x="-9.5" y="-4.4" width="14.5" height="8.8" rx="1" />
+              <circle class="screw" cx="-16" cy="-3" r="1.1" />
+              <circle class="screw" cx="-16" cy="3" r="1.1" />
+            </g>
+          </svg>
+          <div class="cap"></div>
+          <div
+            class="grip"
+            id="jarum"
+            role="slider"
+            tabindex="0"
+            aria-label="Jarum"
+            aria-valuemin="1"
+          ></div>
+          <div class="strip">
+            <button class="key" id="sebelumnya" type="button" aria-label="Repo sebelumnya">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5v14M19 5.5v13L9.5 12z" />
+              </svg>
+            </button>
+            <button class="key play" id="putar" type="button" aria-label="Putar">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="is-play" d="M8 5v14l11.5 -7z" />
+                <path class="is-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+              </svg>
+            </button>
+            <button class="key" id="berikutnya" type="button" aria-label="Repo berikutnya">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M17 5v14M5 5.5v13L14.5 12z" />
+              </svg>
+            </button>
+            <fieldset class="speed" id="kecepatan">
+              <legend class="sr">Kecepatan putar</legend>
+              <label><input type="radio" name="rpm" value="33" checked /><span>33</span></label>
+              <label><input type="radio" name="rpm" value="45" /><span>45</span></label>
+            </fieldset>
+            <p class="legend">Tepi: repo pertama<br />Tengah: repo terbaru</p>
+            <label class="volume">
+              <span class="sr">Volume</span>
+              <input id="volume" type="range" min="0" max="100" value="70" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="tracks" aria-label="Isi piringan">
+        <div class="now" id="sekarang"></div>
+        <div class="sheet">
+          <div class="languages" id="bahasa"></div>
+          <div class="list-head" id="kepala-daftar"></div>
+          <ol class="list" id="daftar"></ol>
+          <button class="more" id="semua" type="button"></button>
+        </div>
+      </section>
+    </main>
+
+    <section class="shelf" id="rak" aria-label="Rak piringan"></section>
+
+    <div class="mini" id="ringkas" hidden>
+      <button class="mini-back" id="ringkas-kembali" type="button">
+        <span class="mini-disc" id="ringkas-piringan"></span>
+        <span class="mini-text">
+          <b id="ringkas-judul"></b>
+          <span id="ringkas-nama"></span>
+        </span>
+      </button>
+      <button class="mini-toggle" id="ringkas-putar" type="button" aria-label="Putar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="is-play" d="M8 5v14l11.5 -7z" />
+          <path class="is-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+        </svg>
+      </button>
+    </div>
+
+    <p class="notice" id="kabar" role="status"></p>
+
+    <dialog class="big-sleeve" id="sampul-besar" aria-labelledby="sampul-besar-arti">
+      <canvas id="sampul-besar-gambar"></canvas>
+      <p id="sampul-besar-arti"></p>
+      <form method="dialog">
+        <button id="sampul-ganti" type="button">Rancangan lain</button>
+        <button id="sampul-unduh" type="button">Unduh</button>
+        <button>Tutup</button>
+      </form>
+    </dialog>
+
+    <dialog class="guide" id="cara" aria-labelledby="cara-judul">
+      <h2 id="cara-judul">Cara membaca piringan</h2>
+      <div class="strip-view" id="cara-alur" aria-hidden="true"></div>
+      <p class="strip-ends"><span id="cara-awal"></span><span id="cara-akhir"></span></p>
+      <p>
+        Satu alur adalah satu repo. Jarumnya berjalan dari repo pertama di tepi piringan ke repo
+        terbaru di dekat label.
+      </p>
+      <h3>Lebarnya</h3>
+      <p>Makin lama repo itu dikerjakan, makin lebar alurnya dan makin panjang lagunya.</p>
+      <ul class="widths">
+        <li><i style="--gatra: 1"></i>Kurang dari seminggu</li>
+        <li><i style="--gatra: 2"></i>Kurang dari 3 bulan</li>
+        <li><i style="--gatra: 3"></i>Kurang dari 2 tahun</li>
+        <li><i style="--gatra: 4"></i>2 tahun atau lebih</li>
+      </ul>
+      <h3>Warna dan bunyinya</h3>
+      <p>
+        Warnanya mengikuti bahasa pemrograman utamanya. Bahasa itu juga menentukan alat gamelan yang
+        memainkannya, dan nama repo menentukan nadanya. Tiap tahun baru ditandai bunyi gong.
+      </p>
+      <dl class="instruments">
+        <dt>Saron</dt>
+        <dd>JavaScript, TypeScript, HTML, CSS</dd>
+        <dt>Gendèr</dt>
+        <dd>Python, R, Jupyter Notebook</dd>
+        <dt>Bonang</dt>
+        <dd>C, C++, Go, Rust</dd>
+        <dt>Slenthem</dt>
+        <dd>Java, PHP, Ruby, C#</dd>
+        <dt>Kemanak</dt>
+        <dd>Shell dan repo tanpa bahasa</dd>
+      </dl>
+      <h3>Ukurannya</h3>
+      <p>
+        Sampai 7 repo jadi single, sampai 24 jadi EP, lebih dari itu jadi LP. Repo hasil fork ada di
+        sisi B.
+      </p>
+      <p class="fine">
+        Datanya diambil langsung dari API publik GitHub tanpa login, jadi ada batas 60 permintaan
+        per jam. Profil yang sudah pernah diputar disimpan di browser ini saja.
+      </p>
+      <form method="dialog"><button>Tutup</button></form>
+    </dialog>
+  </body>
+</html>

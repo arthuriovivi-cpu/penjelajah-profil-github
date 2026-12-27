@@ -1,0 +1,365 @@
+/* Pemutar piringan dilihat dari atas. Semua ukuran kelipatan --r, jari-jari piringan LP. */
+
+.deck {
+  --plinth: #e7e7e3;
+  --plinth-light: #fff;
+  --plinth-dark: #c4c4bf;
+  --engraved: #17161a;
+  --engraved-soft: #5a5a5f;
+  --key: #f6f6f3;
+  --key-side: #bdbdb8;
+  --r: min(
+    calc((100dvh - 72px - var(--shelf-height) - 32px - 64px) / 2.2),
+    calc((100vw - 580px - 4 * var(--gutter)) / 2.58),
+    470px
+  );
+}
+@media (prefers-color-scheme: dark) {
+  .deck {
+    --plinth: #34333a;
+    --plinth-light: #4a4950;
+    --plinth-dark: #232228;
+    --engraved: #f3f1ea;
+    --engraved-soft: #b4b2b0;
+    --key: #46454c;
+    --key-side: #232228;
+    --play: #f3f1ea;
+    --play-icon: #17161a;
+    --play-side: #a9a7a0;
+  }
+}
+.plinth {
+  position: relative;
+  width: calc(var(--r) * 2.58);
+  height: calc(var(--r) * 2.2 + 64px);
+  container-type: inline-size;
+  border-radius: 12px;
+  background: var(--plinth);
+  color: var(--engraved);
+  box-shadow:
+    inset 0 1px 0 var(--plinth-light),
+    inset 0 -3px 0 var(--plinth-dark),
+    0 2px 2px rgb(0 0 0 / 0.2),
+    0 22px 30px -16px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- Piring dan piringan ---------- */
+
+.platter {
+  position: absolute;
+  left: calc(var(--r) * 0.1);
+  top: calc(var(--r) * 0.1);
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+}
+.platter > *,
+.disc > * {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.strobe {
+  inset: calc(var(--r) * -0.05);
+  background: repeating-conic-gradient(#f4f4f1 0deg 1.5deg, #8f908d 1.5deg 3deg);
+  box-shadow: 0 calc(var(--r) * 0.02) calc(var(--r) * 0.05) rgb(0 0 0 / 0.35);
+}
+.mat {
+  inset: calc(var(--r) * -0.022);
+  --felt: color-mix(in oklab, var(--mat, #2b2a2f) 62%, #1b1a1e);
+  background: repeating-radial-gradient(
+    closest-side,
+    var(--felt) 0 1.7%,
+    color-mix(in srgb, var(--felt), #000 16%) 1.7% 3.4%
+  );
+}
+.disc {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.disc canvas {
+  width: 100%;
+  height: 100%;
+}
+.sheen {
+  inset: calc(var(--r) * (1 - var(--edge, 1)));
+  background: conic-gradient(
+    from -52deg,
+    transparent 0deg,
+    rgb(255 255 255 / 0.05) 14deg,
+    rgb(255 255 255 / 0.4) 30deg,
+    rgb(255 255 255 / 0.05) 46deg,
+    transparent 62deg 180deg,
+    rgb(255 255 255 / 0.04) 196deg,
+    rgb(255 255 255 / 0.3) 211deg,
+    rgb(255 255 255 / 0.04) 226deg,
+    transparent 242deg
+  );
+  pointer-events: none;
+}
+.lit {
+  background: radial-gradient(
+    closest-side,
+    transparent var(--to),
+    color-mix(in srgb, var(--ink), #fff 25%) var(--to) var(--from),
+    transparent var(--from)
+  );
+  opacity: 0.5;
+  pointer-events: none;
+}
+.disc .label {
+  inset: calc(var(--r) * (1 - var(--label, 0.33)));
+  width: calc(var(--r) * 2 * var(--label, 0.33));
+  height: calc(var(--r) * 2 * var(--label, 0.33));
+  will-change: transform;
+  pointer-events: none;
+}
+.platter > .spindle {
+  inset: calc(50% - var(--r) * 0.024);
+  background: #dededb;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.25),
+    1px 2px 2px rgb(0 0 0 / 0.4);
+}
+
+/* ---------- Lengan jarum: porosnya di (1.2, -0.766) r dari tengah piringan ---------- */
+
+.pivot,
+.arm,
+.cap {
+  position: absolute;
+  left: calc(var(--r) * (1.1 + 1.2));
+  top: calc(var(--r) * (1.1 - 0.766));
+}
+.pivot {
+  width: calc(var(--r) * 0.36);
+  height: calc(var(--r) * 0.36);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--plinth), #000 8%);
+  box-shadow:
+    inset 0 0 0 1px var(--plinth-dark),
+    0 2px 5px rgb(0 0 0 / 0.28);
+}
+.arm {
+  width: calc(var(--r) * 2.1);
+  height: calc(var(--r) * 0.4);
+  margin: calc(var(--r) * -0.2) 0 0 calc(var(--r) * -0.4);
+  transform-origin: calc(var(--r) * 0.4) calc(var(--r) * 0.2);
+  transform: rotate(var(--turn, 99deg));
+  overflow: visible;
+  pointer-events: none;
+  will-change: transform;
+}
+.arm-shadow {
+  opacity: 0.26;
+  translate: calc(var(--r) * (0.012 + 0.03 * var(--lift, 1)))
+    calc(var(--r) * (0.02 + 0.045 * var(--lift, 1)));
+}
+.weight rect {
+  fill: #2a292d;
+}
+.weight .ridge {
+  fill: #55545a;
+}
+.tube {
+  fill: #c3c4c3;
+}
+.shine {
+  fill: #fff;
+}
+.collar {
+  fill: #6d6c72;
+}
+.shell {
+  fill: #232226;
+}
+.cartridge {
+  fill: #e74c30;
+}
+.screw {
+  fill: #9a9aa0;
+}
+.lift {
+  fill: none;
+  stroke: #8b8b90;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.cap {
+  width: calc(var(--r) * 0.15);
+  height: calc(var(--r) * 0.15);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #3a393e;
+  box-shadow: inset 0 0 0 calc(var(--r) * 0.02) #55545a;
+}
+/* Pegangan tak kasatmata di kepala lengan, cukup besar untuk jari. */
+.grip {
+  --reach: calc(var(--r) * 1.49);
+  position: absolute;
+  left: calc(var(--r) * 2.3 + cos(var(--turn, 99deg)) * var(--reach));
+  top: calc(var(--r) * 0.334 + sin(var(--turn, 99deg)) * var(--reach));
+  width: max(52px, calc(var(--r) * 0.3));
+  height: max(52px, calc(var(--r) * 0.3));
+  translate: -50% -50%;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+.is-armed .grip {
+  cursor: grabbing;
+}
+
+/* ---------- Tombol ---------- */
+
+.strip {
+  position: absolute;
+  inset: auto 0 0;
+  height: 64px;
+  padding: 0 calc(var(--r) * 0.1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.key {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--key);
+  box-shadow:
+    0 0 0 1px var(--key-side),
+    0 3px 0 var(--key-side);
+}
+.key:active {
+  translate: 0 2px;
+  box-shadow:
+    0 0 0 1px var(--key-side),
+    0 1px 0 var(--key-side);
+}
+.key svg {
+  width: 22px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.play {
+  width: 72px;
+  background: var(--play, #17161a);
+  color: var(--play-icon, var(--paper));
+  box-shadow: 0 3px 0 var(--play-side, #000);
+}
+.play:active {
+  box-shadow: 0 1px 0 var(--play-side, #000);
+}
+.play .is-pause,
+.is-playing .play .is-play {
+  display: none;
+}
+.is-playing .play .is-pause {
+  display: inline;
+}
+.speed {
+  display: flex;
+  margin: 0 0 0 10px;
+  padding: 0;
+  border: 0;
+  font:
+    900 15px/1 "Anybody 125",
+    sans-serif;
+}
+.speed input {
+  position: absolute;
+  opacity: 0;
+}
+.speed span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--engraved-soft);
+  cursor: pointer;
+}
+.speed :checked + span {
+  color: var(--engraved);
+  box-shadow: inset 0 -3px 0 #e74c30;
+}
+.legend {
+  margin: 0 0 0 auto;
+  color: var(--engraved-soft);
+  font-size: 12.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.volume {
+  margin-left: 14px;
+}
+.volume input {
+  appearance: none;
+  display: block;
+  width: calc(var(--r) * 0.42);
+  height: 44px;
+  margin: 0;
+  background: linear-gradient(var(--engraved), var(--engraved)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 30px;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f6f6f3 44%, #17161a 44% 56%, #f6f6f3 56%);
+  box-shadow:
+    0 0 0 1px #8f8f8a,
+    0 2px 2px rgb(0 0 0 / 0.3);
+}
+.volume input::-moz-range-thumb {
+  width: 16px;
+  height: 30px;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f6f6f3 44%, #17161a 44% 56%, #f6f6f3 56%);
+  box-shadow:
+    0 0 0 1px #8f8f8a,
+    0 2px 2px rgb(0 0 0 / 0.3);
+}
+
+@container (max-width: 580px) {
+  .legend {
+    display: none;
+  }
+  .volume {
+    margin-left: auto;
+  }
+}
+@container (max-width: 335px) {
+  .volume {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .deck {
+    --r: min(calc((100vw - 320px - 3 * var(--gutter)) / 2.58), 240px);
+  }
+}
+@media (max-width: 759px) {
+  .deck {
+    --r: min(calc((100vw - 16px) / 2.58), 250px);
+    align-self: center;
+  }
+  .play {
+    width: 60px;
+  }
+  .speed {
+    margin-left: 4px;
+  }
+  .speed span {
+    width: 40px;
+  }
+}

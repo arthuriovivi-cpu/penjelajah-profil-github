@@ -1,0 +1,198 @@
+/* Pemutar ringkas di HP, sampul besar, dan penjelasan cara membaca. */
+
+.mini {
+  position: fixed;
+  z-index: 6;
+  inset: auto 8px max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--sheet-text);
+  color: var(--sheet);
+  box-shadow: 0 8px 20px -4px rgb(0 0 0 / 0.55);
+}
+.mini button {
+  border: 0;
+  background: none;
+}
+.mini-back {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 12px;
+  text-align: left;
+}
+.mini-disc {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--paper) 9%,
+    var(--room) 10% 36%,
+    #141316 37% 48%,
+    var(--ink, #555) 49% 88%,
+    #141316 89%
+  );
+}
+.mini-text {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.mini-text > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini-text b {
+  font-size: 15px;
+}
+.mini-toggle {
+  flex: none;
+  width: 60px;
+  height: 60px;
+}
+.mini-toggle svg {
+  width: 26px;
+  fill: currentColor;
+}
+.mini-toggle .is-pause,
+.is-playing .mini-toggle .is-play {
+  display: none;
+}
+.is-playing .mini-toggle .is-pause {
+  display: inline;
+}
+/* Halamannya ditambah sedikit supaya rak di dasarnya tidak tertutup. */
+body:has(.mini:not([hidden])) {
+  padding-bottom: 76px;
+}
+@media (min-width: 760px) {
+  .mini {
+    display: none;
+  }
+  body:has(.mini:not([hidden])) {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- Dialog ---------- */
+
+dialog {
+  border: 0;
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--sheet-text);
+  box-shadow: 0 30px 60px -10px rgb(0 0 0 / 0.6);
+}
+dialog::backdrop {
+  background: rgb(10 9 12 / 0.62);
+}
+dialog form {
+  display: flex;
+  gap: 8px;
+}
+dialog button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid currentColor;
+  border-radius: 5px;
+  background: none;
+  font-weight: 700;
+}
+.big-sleeve {
+  width: min(94vw, 640px, calc(100dvh - 170px));
+  padding: 16px;
+  background: #17161a;
+  color: var(--paper);
+}
+.big-sleeve canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+.big-sleeve p {
+  min-height: 3em;
+  margin: 12px 0;
+}
+.guide {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px clamp(18px, 5vw, 32px) 22px;
+  line-height: 1.5;
+}
+.guide h2 {
+  margin: 0 0 16px;
+  font:
+    900 30px/1 "Anybody 80",
+    sans-serif;
+}
+.guide h3 {
+  margin: 20px 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.guide p {
+  margin: 0 0 8px;
+}
+.strip-view {
+  display: flex;
+  gap: 2px;
+  height: 56px;
+  padding: 0 0 0 6px;
+  background: #141316;
+}
+.strip-view i {
+  min-width: 1px;
+}
+.strip-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.strip-ends span:last-child {
+  text-align: right;
+}
+.widths {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.widths li {
+  display: flex;
+  align-items: center;
+}
+.widths i {
+  flex: none;
+  width: calc(var(--gatra) * 22px);
+  height: 14px;
+  margin-right: 12px;
+  background: currentColor;
+}
+.instruments {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 16px;
+  margin: 0;
+}
+.instruments dt {
+  font-weight: 700;
+}
+.instruments dd {
+  margin: 0;
+}
+.guide .fine {
+  margin: 20px 0 16px;
+  font-size: 14px;
+}

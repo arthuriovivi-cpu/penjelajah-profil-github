@@ -1,0 +1,415 @@
+/* Rak piringan dilihat dari depan. Piringannya mengikuti tinggi rak, berapa pun tinggi yang diberi. */
+
+.shelf {
+  --side: var(--gutter, 24px);
+  --furniture: color-mix(in srgb, var(--ground, var(--room, #1d63b8)) 74%, #000);
+  position: relative;
+  height: var(--shelf-height, 200px);
+  border: solid var(--furniture);
+  border-width: 6px 0 8px;
+  color: var(--paper, #f3f1ea);
+  forced-color-adjust: none;
+}
+.shelf-empty {
+  position: absolute;
+  inset: 0 var(--side);
+  height: fit-content;
+  margin: auto 0;
+}
+
+/* Latarnya berlapis: bayangan papan atas di dinding belakang, lantai rak, lalu gelapnya rak.
+   Dipasang absolute supaya ukurannya pasti, jadi menarik satu piringan tidak menata ulang semuanya. */
+.shelf-row {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 3px var(--side) 0;
+  overflow: auto hidden;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.4) 0 0) top / 100% 8px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.09) 0 0) bottom / 100% 5px no-repeat,
+    var(--shelf, #1b1a1e);
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 80px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--paper, #f3f1ea) 65%, #000) transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---------- Bagian, dipisah kartu pembatas ---------- */
+
+.bay {
+  position: relative;
+  flex: none;
+  padding: 0 34px 0 5px;
+}
+.bay::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--paper, #f3f1ea);
+}
+.divider {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  width: fit-content;
+  margin: 0 0 3px -5px;
+  padding: 1px 10px 3px;
+  background: var(--paper, #f3f1ea);
+  color: #000;
+  font: 700 14px/18px var(--text, "Mona Sans", sans-serif);
+  white-space: nowrap;
+}
+.records {
+  --lp: min(100cqh - 26px, 240px);
+  display: flex;
+  height: calc(var(--lp) + 1px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Punggung sampul ---------- */
+
+.records li {
+  --lift: 0;
+  --push: 0;
+  flex: none;
+  padding: 0 calc(var(--after) * var(--lp)) 0 calc(var(--before) * var(--lp));
+}
+.spine {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding: 0 1px 0 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+.spine-body {
+  --wide: 16px;
+  --size: 12px;
+  --foot: 0px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: var(--wide);
+  height: calc(var(--lp) * var(--tall));
+  margin-bottom: calc(var(--deep) * 2px);
+  padding-top: 7px;
+  background: var(--ink);
+  box-shadow: inset -2px 0 0 rgb(0 0 0 / 0.2);
+  color: var(--type);
+  text-align: start;
+  pointer-events: none;
+  rotate: calc(var(--lean) * 1deg);
+  translate: calc(var(--push) * 4px) 0;
+  transform: translateY(calc(var(--lift) * -12px));
+  transform-origin: calc(var(--pivot) * 100%) 100%;
+  transition:
+    transform 0.17s cubic-bezier(0.2, 0.8, 0.3, 1),
+    translate 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
+    background-color 0.3s,
+    height 0.3s,
+    width 0.3s;
+}
+.spine-body[data-format="single"] {
+  --wide: 15px;
+  --size: 13px;
+}
+.spine-body[data-format="ep"] {
+  --wide: 17px;
+  --size: 14.5px;
+}
+.spine-body[data-format="lp"] {
+  --wide: 20px;
+  --size: 16.5px;
+}
+
+/* Yang masuk lebih dalam terkena bayangan tetangga kirinya, setinggi tetangga itu. */
+.spine-body::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto auto 0 0;
+  width: calc(var(--cast) * 2px);
+  height: calc(var(--beside) * 100%);
+  background: rgb(0 0 0 / 0.32);
+}
+
+/* Tinta kedua: satu blok di kaki, dua garis, atau satu blok di kepala. */
+.spine-body:not([data-band="none"]) {
+  --foot: calc(var(--lp) * 0.12);
+}
+.spine-body::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--foot);
+  background: var(--band);
+  box-shadow: inherit;
+}
+.spine-body[data-band="pair"]::after {
+  background: linear-gradient(var(--band) 32%, var(--ink) 32% 68%, var(--band) 68%);
+  translate: 0 -45%;
+}
+.spine-body[data-band="head"] {
+  padding-top: calc(var(--foot) * 0.7 + 7px);
+}
+.spine-body[data-band="head"]::after {
+  inset: 0 0 auto;
+  height: calc(var(--foot) * 0.7);
+}
+
+/* Huruf mengecil sampai muat, baru setelah itu dipotong. --em: lebar rata-rata satu hurufnya. */
+.spine-login {
+  --em: 0.58;
+  --long: calc(var(--lp) * var(--tall) - var(--foot) - 12px);
+  max-height: var(--long);
+  overflow: hidden;
+  font: 600 clamp(10.5px, calc(var(--long) / var(--letters) / var(--em)), var(--size)) / 1.15
+    var(--text, "Mona Sans", sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+[data-band="pair"] > .spine-login {
+  --long: calc(var(--lp) * var(--tall) - var(--foot) * 1.45 - 12px);
+}
+[data-face="wide"] > .spine-login {
+  --em: 0.49;
+  font-family: "Anybody 65", sans-serif;
+  font-weight: 900;
+}
+[data-face="narrow"] > .spine-login {
+  --em: 0.38;
+  font-family: "Anybody 50", sans-serif;
+  font-weight: 900;
+}
+
+/* Yang ditunjuk naik, tiga tetangga di kiri dan kanannya memberi tempat. */
+.records .is-raised {
+  --lift: 1;
+}
+.records .is-raised + li,
+.records li:has(+ .is-raised) {
+  --lift: 0.42;
+}
+.records .is-raised + li + li,
+.records li:has(+ li + .is-raised) {
+  --lift: 0.14;
+}
+.records .is-raised + li {
+  --push: 1;
+}
+.records .is-raised + li + li {
+  --push: 0.6;
+}
+.records .is-raised + li + li + li {
+  --push: 0.25;
+}
+.records li:has(+ .is-raised) {
+  --push: -1;
+}
+.records li:has(+ li + .is-raised) {
+  --push: -0.6;
+}
+.records li:has(+ li + li + .is-raised) {
+  --push: -0.25;
+}
+
+/* Yang sedang diputar ada di atas rak, yang baru datang juga turun dari sana. */
+.is-away .spine-body {
+  visibility: hidden;
+  translate: 0 calc(var(--lp) * -1.3);
+  transition:
+    translate 0.28s ease-in,
+    visibility 0s 0.28s;
+}
+@starting-style {
+  .spine-body {
+    translate: 0 calc(var(--lp) * -1.3);
+  }
+}
+.is-out .spine-body {
+  visibility: hidden;
+}
+
+.spine:focus-visible {
+  outline: none;
+}
+.spine:focus-visible > .spine-body {
+  outline: 3px solid var(--paper, #f3f1ea);
+  outline-offset: 2px;
+}
+.is-away .spine:focus-visible {
+  outline: 3px solid var(--paper, #f3f1ea);
+  outline-offset: -3px;
+}
+
+/* ---------- Ditarik keluar ---------- */
+
+.pulled {
+  --room-above: calc(100svh - var(--shelf-height, 200px) - 30px);
+  --cover: clamp(150px, var(--room-above), 232px);
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 14px);
+  display: flex;
+  align-items: center;
+  margin: 0 16px;
+}
+.pulled[data-format="lp"] {
+  --cover: clamp(150px, var(--room-above), 248px);
+}
+.pulled[data-format="single"] {
+  --cover: clamp(150px, var(--room-above), 216px);
+}
+.flight {
+  position: relative;
+  z-index: 1;
+  width: var(--cover);
+  height: var(--cover);
+  perspective: 1100px;
+}
+.box {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(22deg);
+  transform-style: preserve-3d;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.pulled:has(.flight:hover, button:hover) .box {
+  transform: rotateY(9deg);
+}
+.box > div {
+  position: absolute;
+  backface-visibility: hidden;
+}
+.box-front {
+  inset: 0;
+  box-shadow: 0 10px 16px -4px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+  transform: translateZ(calc(var(--thick) / 2));
+}
+.box-front canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.box-spine {
+  --lp: calc(var(--cover) / var(--zoom) / var(--tall));
+  inset: 0 auto 0 calc(50% - var(--thick) / 2);
+  width: var(--thick);
+  filter: brightness(0.72);
+  transform: rotateY(-90deg) translateZ(calc(var(--cover) / 2));
+}
+.box .spine-body {
+  margin: 0;
+  rotate: none;
+  scale: var(--zoom);
+  transform: none;
+  transform-origin: 0 0;
+  translate: none;
+  transition: none;
+}
+
+/* Lembar dalam yang keluar dari mulut sampul. Sampulnya menjatuhkan bayangan di tepi kirinya. */
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 212px;
+  min-height: calc(var(--cover) - 26px);
+  margin-left: -26px;
+  padding: 16px 16px 16px 42px;
+  background: var(--sheet, var(--paper, #f3f1ea));
+  box-shadow:
+    inset 27px 0 0 rgb(0 0 0 / 0.16),
+    0 10px 16px -4px rgb(0 0 0 / 0.5);
+  color: var(--sheet-text, var(--black, #17161a));
+}
+.note h4,
+.note p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.note h4 {
+  font: 750 19px/1.2 var(--text, "Mona Sans", sans-serif);
+}
+.note p {
+  margin: 6px 0 10px;
+  font: 500 15px/1.4 var(--text, "Mona Sans", sans-serif);
+}
+.note button {
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--sheet-text, var(--black, #17161a));
+  color: var(--sheet, var(--paper, #f3f1ea));
+  font: 700 16px/1 var(--text, "Mona Sans", sans-serif);
+}
+.note button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+/* ---------- Layar kecil dan layar sentuh ---------- */
+
+/* Di sini halamannya digulung, jadi rak boleh lebih tinggi daripada jatahnya di layar lebar. */
+@media (max-width: 1099px) {
+  .shelf {
+    --shelf-height: clamp(200px, 27svh, 240px);
+  }
+}
+@media (max-width: 759px) {
+  .pulled,
+  .pulled[data-format] {
+    --cover: clamp(150px, min(50vw, var(--room-above)), 190px);
+  }
+  .note {
+    width: min(174px, 100vw - var(--cover) - 6px);
+    padding: 12px 10px 12px 38px;
+  }
+  .note h4 {
+    font-size: 17px;
+  }
+}
+@media (pointer: coarse) {
+  .spine-body,
+  .spine-body[data-format="single"] {
+    --wide: 29px;
+    --size: 17px;
+  }
+  .spine-body[data-format="ep"] {
+    --wide: 31px;
+    --size: 18.5px;
+  }
+  .spine-body[data-format="lp"] {
+    --wide: 34px;
+    --size: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spine-body,
+  .is-away .spine-body,
+  .box {
+    transition: none;
+  }
+  /* Hanya yang ditunjuk yang naik, tetangganya diam. */
+  .records li:not(.is-raised) {
+    --lift: 0;
+    --push: 0;
+  }
+}
